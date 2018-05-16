@@ -4,7 +4,7 @@
 *		Plugin Name: WP Google My Business Auto Publish
 *		Plugin URI: https://www.northernbeacheswebsites.com.au
 *		Description: Publish your latest posts to Google My Business automatically. 
-*		Version: 1.1
+*		Version: 1.2
 *		Author: Martin Gibson
 *		Text Domain: wp-google-my-business-auto-publish   
 *		Support: https://www.northernbeacheswebsites.com.au/contact
@@ -162,6 +162,24 @@ function wp_google_my_business_auto_publish_tab_content($tabName) {
                     
                         <?php echo wp_google_my_business_auto_publish_create_edit_form('','https://','LEARN_MORE','',"STANDARD",'','',''); ?>
                         
+                        
+                        <ul id="post-now-locations-list">
+
+                        <?php
+                        
+                        if(isset($options['wp_google_my_business_auto_publish_default_locations'])){
+                            $selectedItems = $options['wp_google_my_business_auto_publish_default_locations'];        
+                            $selectedItems = explode(",",$selectedItems);     
+                        } else {
+                            $selectedItems = array();    
+                        }                                            
+                                                                                                        
+                                                                    
+                        echo wp_google_my_business_auto_publish_render_location_list_items($selectedItems);     
+                                         
+                        ?>                                            
+                        </ul>                                           
+                        
                         <p><button id="post-now" class="button button-primary google-business-save-settings"><i class="fa fa-paper-plane" aria-hidden="true"></i> <?php _e('Post Now', 'wp-google_business-auto_publish' ); ?></button></p>
                         
                     </div>    
@@ -169,143 +187,165 @@ function wp_google_my_business_auto_publish_tab_content($tabName) {
                 <?php } elseif($tabName == 'googleBusinessManagePosts'){ ?>
                     <div class="manage-google-posts">
                         
-                        <table id="manage-google-posts-table">
-                            <thead>
-                                <tr>
-                                    <th><?php _e('Post Content', 'wp-google_business-auto_publish' ); ?></th>
-                                    <th><?php _e('Google Post Link', 'wp-google_business-auto_publish' ); ?></th>
-                                    
-                                    <th><?php _e('Call To Action Link', 'wp-google_business-auto_publish' ); ?></th>
-                                    
-                                    <th><?php _e('Post Image', 'wp-google_business-auto_publish' ); ?></th>
-                                    
-                                    <th><?php _e('Post Created', 'wp-google_business-auto_publish' ); ?></th>
-                                    <th><?php _e('Post Updated', 'wp-google_business-auto_publish' ); ?></th>
-                                    <th><?php _e('Manage Post', 'wp-google_business-auto_publish' ); ?></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                            <?php
-                            
-                            //get posts
-                            $response = wp_remote_get( 'https://mybusiness.googleapis.com/v4/'.$options['wp_google_my_business_auto_publish_location_selection'].'/localPosts', array(
-                                'headers' => array(
-                                    'Authorization' => 'Bearer '.wp_google_my_business_auto_publish_get_access_token(),
-                                ),
-                            ));
-                                                                        
+                        
+                        
+                        <?php
+                        //loop through manage posts
+                        $enabledLocations = $options['wp_google_my_business_auto_publish_location_selection'];
+                        $enabledLocationsAsArray = explode(",",$enabledLocations);                                                                        
+                        $locationData = wp_google_my_business_auto_publish_get_specific_location();
+                        
+                        foreach($enabledLocationsAsArray as $location){
+                        
+                        ?>                                                
+                        
+                        
+                        
+                            <h3><?php echo $locationData[$location]; ?></h3>
+                        
+                        
+                        
+                            <table class="manage-google-posts-table">
+                                <thead>
+                                    <tr>
+                                        <th><?php _e('Post Content', 'wp-google_business-auto_publish' ); ?></th>
+                                        <th><?php _e('Google Post Link', 'wp-google_business-auto_publish' ); ?></th>
 
-                            if ( 200 == wp_remote_retrieve_response_code( $response ) ) {
-                                $decodedBody = json_decode(preg_replace('/("\w+"):(\d+(\.\d+)?)/', '\\1:"\\2"', $response['body']), true); 
-                                
-                                
-                                foreach($decodedBody['localPosts'] as $googlePost){
-                                    
-                                    echo '<tr>';
-                                        
-                                    
-                                        $createdDateTime = $googlePost['createTime'];
-                                        $createdDateTime = strtotime($createdDateTime);
-                                        $createdDateTime = date(get_option('date_format').' '.get_option('time_format'),$createdDateTime);
-                                    
-                                        $updatedDateTime = $googlePost['updateTime'];
-                                        $updatedDateTime = strtotime($updatedDateTime);
-                                        $updatedDateTime = date(get_option('date_format').' '.get_option('time_format'),$updatedDateTime);
-                                    
-                                        echo '<td class="post-content">'.$googlePost['summary'].'</td>';
-                                        echo '<td class="post-link"><a target="_blank" href="'.$googlePost['searchUrl'].'"><i class="fa fa-link" aria-hidden="true"></i></a></td>';
-                                        
-                                        echo '<td class="cta-link">';
-                                        if(isset($googlePost['callToAction'])){
-                                            
-                                            echo '<a target="_blank" href="'.$googlePost['callToAction']['url'].'"><i class="fa fa-link" aria-hidden="true"></i></a>';
-                                            
-                                            $postLinkData = $googlePost['callToAction']['url'];
-                                            $postActionData = $googlePost['callToAction']['actionType'];    
-                                            
-                                        } else {
-                                            $postLinkData = '';
-                                            $postActionData = '';    
-                                        } 
-                                    
-                                            
-                                        echo '</td>';
-                                    
-                                    
-                                        echo '<td class="post-image">';
-                                        if(isset($googlePost['media']) && $googlePost['media'][0]['mediaFormat'] == 'PHOTO'){
-                                            
-                                            echo '<a target="_blank" href="'.$googlePost['media'][0]['googleUrl'].'"><img style="object-fit: cover;" src="'.$googlePost['media'][0]['googleUrl'].'" height="50" width="50"></a>'; 
-                                            
-                                            $postImage = $googlePost['media'][0]['googleUrl'];
-                                            
-                                        } else {
-                                            $postImage = '';    
-                                        }
-                                    
-                                        echo '</td>';
-                                    
-                                        echo '<td class="post-created">'.$createdDateTime.'</td>';
-                                        echo '<td class="post-updated">'.$updatedDateTime.'</td>';
-                                    
-                                        echo '<td class="manage-post">';
-                                        
-                                        echo '<a style="margin-right:10px;" class="delete-google-post" data="'.$googlePost['name'].'" href="#"><i  class="fa fa-trash" aria-hidden="true"></i></a>';
-                                        
-                                        //do event check
-                                        if(isset($googlePost['event'])){
-                                            
-                                            $postEventName = $googlePost['event']['title'];
-                                            
-                                            //May 9, 2018 03:47
-                                            //strtotime("2014-01-01 00:00:01")
-                                            
-                                            $postEventStart = strtotime($googlePost['event']['schedule']['startDate']['year'].'-'.$googlePost['event']['schedule']['startDate']['month'].'-'.$googlePost['event']['schedule']['startDate']['day'].' '.$googlePost['event']['schedule']['startTime']['hours'].':'.$googlePost['event']['schedule']['startTime']['minutes']);
-                                            
-                                            $postEventEnd = strtotime($googlePost['event']['schedule']['endDate']['year'].'-'.$googlePost['event']['schedule']['endDate']['month'].'-'.$googlePost['event']['schedule']['endDate']['day'].' '.$googlePost['event']['schedule']['endTime']['hours'].':'.$googlePost['event']['schedule']['endTime']['minutes']);
-                                            
-                                            
-                                            $postEventStart = date('F j, Y h:i',$postEventStart);
-                                            $postEventEnd = date('F j, Y h:i',$postEventEnd);
-                                            
-                                        } else {
-                                            $postEventName = '';
-                                            $postEventStart = '';
-                                            $postEventEnd = '';    
-                                        }
-                                        
-                                    
-                                    
-                                        echo '<a class="edit-google-post" data="'.$googlePost['name'].'"         
-                                        
-                                        data-postContent="'.$googlePost['summary'].'"
-                                        data-postLink="'.$postLinkData.'"
-                                        data-postAction="'.$postActionData.'"
-                                        data-postImage="'.$postImage.'"
-                                        data-makeAnEvent="'.$googlePost['topicType'].'"
-                                        data-eventName="'.$postEventName.'"
-                                        data-eventStart="'.$postEventStart.'"
-                                        data-eventEnd="'.$postEventEnd.'"
-                                        
-                                        href="#"><i class="fa fa-pencil-square-o" aria-hidden="true"></i></a>';
-                                             
-                                        echo '</td>';
-                                
-                                    echo '</tr>';    
-                                    
-                                }
-            
-                            }                         
-                                                                        
-                                                                             
-                            ?>                                            
-                                                                        
-                            
-                            </tbody>
+                                        <th><?php _e('Call To Action Link', 'wp-google_business-auto_publish' ); ?></th>
+
+                                        <th><?php _e('Post Image', 'wp-google_business-auto_publish' ); ?></th>
+
+                                        <th><?php _e('Post Created', 'wp-google_business-auto_publish' ); ?></th>
+                                        <th><?php _e('Post Updated', 'wp-google_business-auto_publish' ); ?></th>
+                                        <th><?php _e('Manage Post', 'wp-google_business-auto_publish' ); ?></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                <?php
+
+                                //get posts
+                                $response = wp_remote_get( 'https://mybusiness.googleapis.com/v4/'.$location.'/localPosts', array(
+                                    'headers' => array(
+                                        'Authorization' => 'Bearer '.wp_google_my_business_auto_publish_get_access_token(),
+                                    ),
+                                ));
+
+
+                                if ( 200 == wp_remote_retrieve_response_code( $response ) ) {
+                                    $decodedBody = json_decode(preg_replace('/("\w+"):(\d+(\.\d+)?)/', '\\1:"\\2"', $response['body']), true); 
+
+
+                                    foreach($decodedBody['localPosts'] as $googlePost){
+
+                                        echo '<tr>';
+
+
+                                            $createdDateTime = $googlePost['createTime'];
+                                            $createdDateTime = strtotime($createdDateTime);
+                                            $createdDateTime = date(get_option('date_format').' '.get_option('time_format'),$createdDateTime);
+
+                                            $updatedDateTime = $googlePost['updateTime'];
+                                            $updatedDateTime = strtotime($updatedDateTime);
+                                            $updatedDateTime = date(get_option('date_format').' '.get_option('time_format'),$updatedDateTime);
+
+                                            echo '<td class="post-content">'.$googlePost['summary'].'</td>';
+                                            echo '<td class="post-link"><a target="_blank" href="'.$googlePost['searchUrl'].'"><i class="fa fa-link" aria-hidden="true"></i></a></td>';
+
+                                            echo '<td class="cta-link">';
+                                            if(isset($googlePost['callToAction'])){
+
+                                                echo '<a target="_blank" href="'.$googlePost['callToAction']['url'].'"><i class="fa fa-link" aria-hidden="true"></i></a>';
+
+                                                $postLinkData = $googlePost['callToAction']['url'];
+                                                $postActionData = $googlePost['callToAction']['actionType'];    
+
+                                            } else {
+                                                $postLinkData = '';
+                                                $postActionData = '';    
+                                            } 
+
+
+                                            echo '</td>';
+
+
+                                            echo '<td class="post-image">';
+                                            if(isset($googlePost['media']) && $googlePost['media'][0]['mediaFormat'] == 'PHOTO'){
+
+                                                echo '<a target="_blank" href="'.$googlePost['media'][0]['googleUrl'].'"><img style="object-fit: cover;" src="'.$googlePost['media'][0]['googleUrl'].'" height="50" width="50"></a>'; 
+
+                                                $postImage = $googlePost['media'][0]['googleUrl'];
+
+                                            } else {
+                                                $postImage = '';    
+                                            }
+
+                                            echo '</td>';
+
+                                            echo '<td class="post-created">'.$createdDateTime.'</td>';
+                                            echo '<td class="post-updated">'.$updatedDateTime.'</td>';
+
+                                            echo '<td class="manage-post">';
+
+                                            echo '<a style="margin-right:10px;" class="delete-google-post" data="'.$googlePost['name'].'" href="#"><i  class="fa fa-trash" aria-hidden="true"></i></a>';
+
+                                            //do event check
+                                            if(isset($googlePost['event'])){
+
+                                                $postEventName = $googlePost['event']['title'];
+
+                                                //May 9, 2018 03:47
+                                                //strtotime("2014-01-01 00:00:01")
+
+                                                $postEventStart = strtotime($googlePost['event']['schedule']['startDate']['year'].'-'.$googlePost['event']['schedule']['startDate']['month'].'-'.$googlePost['event']['schedule']['startDate']['day'].' '.$googlePost['event']['schedule']['startTime']['hours'].':'.$googlePost['event']['schedule']['startTime']['minutes']);
+
+                                                $postEventEnd = strtotime($googlePost['event']['schedule']['endDate']['year'].'-'.$googlePost['event']['schedule']['endDate']['month'].'-'.$googlePost['event']['schedule']['endDate']['day'].' '.$googlePost['event']['schedule']['endTime']['hours'].':'.$googlePost['event']['schedule']['endTime']['minutes']);
+
+
+                                                $postEventStart = date('F j, Y h:i',$postEventStart);
+                                                $postEventEnd = date('F j, Y h:i',$postEventEnd);
+
+                                            } else {
+                                                $postEventName = '';
+                                                $postEventStart = '';
+                                                $postEventEnd = '';    
+                                            }
+
+
+
+                                            echo '<a class="edit-google-post" data="'.$googlePost['name'].'"         
+
+                                            data-postContent="'.$googlePost['summary'].'"
+                                            data-postLink="'.$postLinkData.'"
+                                            data-postAction="'.$postActionData.'"
+                                            data-postImage="'.$postImage.'"
+                                            data-makeAnEvent="'.$googlePost['topicType'].'"
+                                            data-eventName="'.$postEventName.'"
+                                            data-eventStart="'.$postEventStart.'"
+                                            data-eventEnd="'.$postEventEnd.'"
+
+                                            href="#"><i class="fa fa-pencil-square-o" aria-hidden="true"></i></a>';
+
+                                            echo '</td>';
+
+                                        echo '</tr>';    
+
+                                    }
+
+                                }                         
+
+
+                                ?>                                            
+
+
+                                </tbody>
+
+                            </table>
                         
-                        </table>
+  
+                        <?php } //end for each account ?>      
                         
                         
+     
                     </div>
                 <?php } else {  ?>
                     
@@ -492,6 +532,9 @@ function wp_google_my_business_auto_publish_build_meta_box($post) {
     
     $current_event_end_date_time = get_post_meta( $post->ID, '_event_end_date_time', true );
     
+    
+    $current_location_selection_google = get_post_meta( $post->ID, '_location_selection_google', true );
+    
       
     
 ?>
@@ -611,7 +654,48 @@ function wp_google_my_business_auto_publish_build_meta_box($post) {
         ?>">
 	</p>
 
+
     
+    
+
+    <div style="padding-top:5px;" class="custom-google-metabox-setting"><?php echo __( 'Location selection:', 'wp-google-my-business-auto-publish' ); ?><br>
+        
+        <ul id="post-meta-locations-list">
+
+            <?php
+            
+            if(metadata_exists('post', $post->ID, '_location_selection_google')){
+                
+                $selectedItems = $current_location_selection_google;        
+                $selectedItems = explode(",",$selectedItems);   
+                
+            } elseif(isset($options['wp_google_my_business_auto_publish_default_locations'])){
+                $selectedItems = $options['wp_google_my_business_auto_publish_default_locations'];        
+                $selectedItems = explode(",",$selectedItems);     
+            } else {
+                $selectedItems = array();    
+            }                                            
+
+            echo wp_google_my_business_auto_publish_render_location_list_items($selectedItems);     
+
+            ?>                                            
+        </ul>
+
+        
+        
+        <input style="display:none;" name="location-selection-google"  id="location-selection-google" value="<?php
+    
+        if(metadata_exists('post', $post->ID, '_location_selection_google')) {
+           echo esc_attr($current_location_selection_google); 
+        } elseif(isset($options['wp_google_my_business_auto_publish_default_locations'])) {
+            echo $options['wp_google_my_business_auto_publish_default_locations'];     
+        } else {
+            echo '';    
+        }  
+    
+        ?>">
+	</div>
+
 
     
 
@@ -687,6 +771,11 @@ function wp_google_my_business_auto_publish_save_meta_boxes_data($post_id,$post)
     
     if ( isset( $_REQUEST['event-end-date-time'] ) ) {
 		update_post_meta( $post_id, '_event_end_date_time', sanitize_text_field( $_POST['event-end-date-time'] ) );
+	}
+    
+    
+    if ( isset( $_REQUEST['location-selection-google'] ) ) {
+		update_post_meta( $post_id, '_location_selection_google', sanitize_text_field( $_POST['location-selection-google'] ) );
 	}
     
     
@@ -854,8 +943,8 @@ add_action( 'transition_post_status', 'wp_google_my_business_auto_publish_send_t
 * common function which actually does the api call to google
 */
 function wp_google_my_business_auto_publish_send_to_google_common($postID){
-    
-    
+
+
     //get options
     $options = get_option( 'wp_google_my_business_auto_publish_settings' );
     
@@ -894,7 +983,7 @@ function wp_google_my_business_auto_publish_send_to_google_common($postID){
     
 
     $eventEnabled = get_post_meta($postID, '_make_an_event', true );
-    
+
     
     if($eventEnabled !== "yes"){
         //its a standard post
@@ -964,55 +1053,78 @@ function wp_google_my_business_auto_publish_send_to_google_common($postID){
 
     //encode the array 
     $json = json_encode($json);
+    
+    //get locations we need to share to
 
-
-    $response = wp_remote_post( 'https://mybusiness.googleapis.com/v4/'.$options['wp_google_my_business_auto_publish_location_selection'].'/localPosts', array(
-        'headers' => array(
-            'Authorization' => 'Bearer '.wp_google_my_business_auto_publish_get_access_token(),
-            'Content-Type' => 'application/json; charset=utf-8',
-        ),
-        'body' => $json,
-    ));    
-
-
-
-    //only save to log if successful
-    if ( 200 == wp_remote_retrieve_response_code($response) ) {
-
-        //save the response to a new meta option 
-        //get and decode the response    
-        $decodedBody = json_decode(preg_replace('/("\w+"):(\d+(\.\d+)?)/', '\\1:"\\2"', $response['body']), true); 
-
-        //get current date and time in the wordpress format and to the wordpress timezone    
-        $dateTime = date(get_option('date_format').' '.get_option('time_format'),strtotime(get_option('gmt_offset').' hours'));    
-
-        $sharedUrl = sanitize_text_field($decodedBody['searchUrl']);
-
-
-        //get the current time and create a link that goes to the post    
-        $googleResponse = '<a target="_blank" href="'.$sharedUrl.'">'.$dateTime.'</a>';   
-
-        //update the post meta with time and URL        
-        //if the post hasn't been shared before send an array with the data if it has been shared get the existing array and append the new item to the array
-        if(metadata_exists('post',$postID,'_sent_to_google')){
-
-            $existingShares = array();
-            foreach(get_post_meta($postID, '_sent_to_google', true ) as $share){
-                array_push($existingShares,$share); 
-            }
-            array_push($existingShares,$googleResponse);
-            update_post_meta($postID, '_sent_to_google',$existingShares);
-
-        } else {
-            update_post_meta($postID, '_sent_to_google',array($googleResponse));     
-        }   
+    if(metadata_exists('post', $postID, '_location_selection_google')){
         
-        
-        
-        //add the post meta which prevents the post being shared again
-        update_post_meta($postID, '_dont_share_post_google','yes');
-
+        $locationsToShareTo = get_post_meta($postID, '_location_selection_google', true ); 
+    } else {
+        $locationsToShareTo = $options['wp_google_my_business_auto_publish_default_locations'];
     }
+
+    
+    $locationsToShareToAsArray = explode(",",$locationsToShareTo);
+    
+    //used to get location name
+    $locationData = wp_google_my_business_auto_publish_get_specific_location();
+    
+    
+    
+    //loop through locations
+    foreach($locationsToShareToAsArray as $location){
+
+        $response = wp_remote_post( 'https://mybusiness.googleapis.com/v4/'.$location.'/localPosts', array(
+            'headers' => array(
+                'Authorization' => 'Bearer '.wp_google_my_business_auto_publish_get_access_token(),
+                'Content-Type' => 'application/json; charset=utf-8',
+            ),
+            'body' => $json,
+        ));    
+
+
+
+        //only save to log if successful
+        if ( 200 == wp_remote_retrieve_response_code($response) ) {
+
+            //save the response to a new meta option 
+            //get and decode the response    
+            $decodedBody = json_decode(preg_replace('/("\w+"):(\d+(\.\d+)?)/', '\\1:"\\2"', $response['body']), true); 
+
+            //get current date and time in the wordpress format and to the wordpress timezone    
+            $dateTime = date(get_option('date_format').' '.get_option('time_format'),strtotime(get_option('gmt_offset').' hours'));    
+
+            $sharedUrl = sanitize_text_field($decodedBody['searchUrl']);
+
+            
+
+
+            //get the current time and create a link that goes to the post    
+            $googleResponse = '<a target="_blank" href="'.$sharedUrl.'">'.$dateTime.' ('.$locationData[$location].')</a>';   
+
+            //update the post meta with time and URL        
+            //if the post hasn't been shared before send an array with the data if it has been shared get the existing array and append the new item to the array
+            if(metadata_exists('post',$postID,'_sent_to_google')){
+
+                $existingShares = array();
+                foreach(get_post_meta($postID, '_sent_to_google', true ) as $share){
+                    array_push($existingShares,$share); 
+                }
+                array_push($existingShares,$googleResponse);
+                update_post_meta($postID, '_sent_to_google',$existingShares);
+
+            } else {
+                update_post_meta($postID, '_sent_to_google',array($googleResponse));     
+            }   
+
+
+
+            //add the post meta which prevents the post being shared again
+            update_post_meta($postID, '_dont_share_post_google','yes');
+
+        } //end 200 response save to log
+        
+    } //end for each location
     
 }
 /**
@@ -1023,13 +1135,14 @@ function wp_google_my_business_auto_publish_send_to_google_common($postID){
 */
 function wp_google_my_business_auto_publish_send_to_google_instantly(){
     
+
     //set php variables from ajax variables
-    $postID = get_post(intval($_POST['postID']));
+    $postID = intval($_POST['postID']);
     
+
     if ( ! current_user_can( 'edit_post', $postID ) ){
 		wp_die();
 	}
-    
     
 
     //call share method
@@ -1064,14 +1177,15 @@ function wp_google_my_business_auto_publish_update_meta_on_post(){
     $eventTitle = sanitize_text_field($_POST['eventTitle']);
     $eventStartDateTime = sanitize_text_field($_POST['eventStartDateTime']);
     $eventEndDateTime = sanitize_text_field($_POST['eventEndDateTime']);
-        
+    $locations = sanitize_text_field($_POST['locations']);
 
-    
+
     update_post_meta($post, '_event_title',$eventTitle);
     update_post_meta($post, '_event_start_date_time',$eventStartDateTime);
     update_post_meta($post, '_event_end_date_time',$eventEndDateTime);
     update_post_meta($post, '_custom_google_share_message',$updatedShareMessage);
     update_post_meta($post, '_custom_google_button',$updatedButton);
+    update_post_meta($post, '_location_selection_google',$locations);
     
     if($updatedDontShareAction == "update"){
         update_post_meta($post, '_dont_share_post_google','yes');     
@@ -1207,6 +1321,11 @@ if(wp_google_my_business_auto_publish_page_column_required()==true){
 */
 function wp_google_my_business_auto_publish_post_now_to_google() {
     
+    //if not admin dont do anything
+    if (!current_user_can('manage_options')) {
+        wp_die();    
+    }
+    
 	//get options
     $options = get_option( 'wp_google_my_business_auto_publish_settings' );
     
@@ -1219,7 +1338,8 @@ function wp_google_my_business_auto_publish_post_now_to_google() {
     $eventName = sanitize_text_field($_POST['eventName']);
     $eventStart = sanitize_text_field($_POST['eventStart']);
     $eventEnd = sanitize_text_field($_POST['eventEnd']);
-    
+    $locations = sanitize_text_field($_POST['locations']);
+    $locationsArray = explode(",",$locations);
 
     
     if($eventEnable !== "true"){
@@ -1292,33 +1412,46 @@ function wp_google_my_business_auto_publish_post_now_to_google() {
 
     //echo $json;
     
-    $response = wp_remote_post( 'https://mybusiness.googleapis.com/v4/'.$options['wp_google_my_business_auto_publish_location_selection'].'/localPosts', array(
-        'headers' => array(
-            'Authorization' => 'Bearer '.wp_google_my_business_auto_publish_get_access_token(),
-            'Content-Type' => 'application/json; charset=utf-8',
-        ),
-        'body' => $json,
-    ));    
-
-
-
-    //only save to log if successful
-    if ( 200 == wp_remote_retrieve_response_code($response) ) {
-        
-        $decodedBody = json_decode(preg_replace('/("\w+"):(\d+(\.\d+)?)/', '\\1:"\\2"', $response['body']), true); 
-  
-        $sharedUrl = sanitize_text_field($decodedBody['searchUrl']);
-        
-        echo $sharedUrl;
-        wp_die(); 
-        
-    } else {
-        echo 'ERROR';
-        wp_die();    
-    }
     
-
+    $responseMessage = '';
     
+    $locationData = wp_google_my_business_auto_publish_get_specific_location();
+    
+    
+    //loop through each account
+    foreach($locationsArray as $location){
+        
+        $response = wp_remote_post( 'https://mybusiness.googleapis.com/v4/'.$location.'/localPosts', array(
+            'headers' => array(
+                'Authorization' => 'Bearer '.wp_google_my_business_auto_publish_get_access_token(),
+                'Content-Type' => 'application/json; charset=utf-8',
+            ),
+            'body' => $json,
+        ));    
+
+
+
+        //only save to log if successful
+        if ( 200 == wp_remote_retrieve_response_code($response) ) {
+
+            $decodedBody = json_decode(preg_replace('/("\w+"):(\d+(\.\d+)?)/', '\\1:"\\2"', $response['body']), true); 
+
+            $sharedUrl = sanitize_text_field($decodedBody['searchUrl']);
+            
+            if($responseMessage == ''){
+                $responseMessage .= $sharedUrl.'|'.$locationData[$location];    
+            } else {
+                $responseMessage .= '||'.$sharedUrl.'|'.$locationData[$location];    
+            }
+
+        } else {
+            $responseMessage .= 'ERROR';      
+        }
+    
+    } //end for each
+    
+    echo $responseMessage;
+    wp_die();
 }
 add_action( 'wp_ajax_post_now_to_google', 'wp_google_my_business_auto_publish_post_now_to_google' );
 /**
@@ -1376,7 +1509,7 @@ function wp_google_my_business_auto_publish_dismiss_welcome_message() {
     
     $pluginVersion = sanitize_text_field($_POST['pluginVersion']);
     
-    $options['dismiss_welcome_message'] = $pluginVersion;
+    $options['wp_google_my_business_auto_publish_dismiss_welcome_message'] = $pluginVersion;
     
     //update the options
     update_option('wp_google_my_business_auto_publish_settings', $options);
@@ -1480,6 +1613,95 @@ function wp_google_my_business_auto_publish_get_locations() {
         }
         
     }
+    
+}
+/**
+* 
+*
+*
+* function to get locations as an associative array - good for getting the name of a specific location
+*/
+function wp_google_my_business_auto_publish_get_specific_location() {
+    
+    $getLocations = wp_google_my_business_auto_publish_get_locations();
+    
+    //turn locations data into retrievable data via an associative array
+    $locationData = array();
+    foreach($getLocations as $getLocation){
+        $locationData[$getLocation['name']] = $getLocation['locationName'];    
+    }
+    
+    return $locationData;
+    
+}
+/**
+* 
+*
+*
+* function to get location images, thanks Google for making this so difficult compared to API v3!
+*/
+function wp_google_my_business_auto_publish_get_location_images() {
+    
+    $transientName = 'wp_google_my_business_auto_publish_location_images';
+    
+    $getTransient = get_transient($transientName);
+        
+    //if the transient exists
+    if ($getTransient != false){
+
+        return $getTransient;
+
+    } else {
+        
+        //there's no transient so do the api call
+        
+        $existingLocations = wp_google_my_business_auto_publish_get_locations();
+        
+        $locationImagesArray = array();
+        
+        
+        if($existingLocations !== "ERROR"){
+            foreach($existingLocations as $location){
+                
+                $locationName = $location['name'];
+                
+                //now lets get the profile image
+                $response = wp_remote_get('https://mybusiness.googleapis.com/v4/'.$locationName.'/media', array(
+                    'headers' => array(
+                        'Authorization' => 'Bearer '.wp_google_my_business_auto_publish_get_access_token(),
+                    ),
+                ));
+                
+                if(200 == wp_remote_retrieve_response_code( $response )) {
+
+                    $jsondata = json_decode($response['body'],true); 
+
+                    $locationImages = $jsondata['mediaItems'];
+                    
+                    //now cycle through all the images
+                    foreach($locationImages as $locationImage){
+                        if($locationImage['locationAssociation']['category'] == 'PROFILE'){
+                            $locationProfileImage = $locationImage['thumbnailUrl'];  
+                        }
+                        
+                    } //end foreach
+                    
+                    if(isset($locationProfileImage)){ 
+                        $locationImagesArray[$locationName] = $locationProfileImage;    
+                    }
+                    
+                    
+                } //end if success
+                
+            } //end foreach location
+            
+            //now lets save this array as a long lasting transient
+            set_transient($transientName,$locationImagesArray,DAY_IN_SECONDS*365);
+            return $locationImagesArray;
+            
+        } //end if error 
+ 
+    } //end if transient exists
     
 }
 /**
@@ -1776,6 +1998,73 @@ function wp_google_my_business_auto_publish_update_google_post() {
 
 }
 add_action( 'wp_ajax_update_google_post', 'wp_google_my_business_auto_publish_update_google_post' );
+/**
+* 
+*
+*
+* function to render location list items with particular items selected
+*/
+function wp_google_my_business_auto_publish_render_location_list_items($selectedItems) {
+    
+    if (!current_user_can('manage_options')) {
+        wp_die();    
+    }
+    
+    //start output
+    $html = '';
+    
+    //get options and variables
+    $options = get_option( 'wp_google_my_business_auto_publish_settings' );
+    $enabledLocations = $options['wp_google_my_business_auto_publish_location_selection'];
+    $enabledLocationsAsArray = explode(",",$enabledLocations);
+    $getLocationImages = wp_google_my_business_auto_publish_get_location_images();
+    
+    //turn locations data into retrievable data via an associative array
+    $locationData = wp_google_my_business_auto_publish_get_specific_location();
+    
+    foreach($enabledLocationsAsArray as $location){
+        
+        $locationId = $location;
+        $locationName = $locationData[$locationId];
+        $locationImage = $getLocationImages[$locationId];
 
+        //check if list item is in setting
+        if(in_array($locationId, $selectedItems) || in_array('SHOW ALL ITEMS', $selectedItems)){
+            $listClass = 'selected';
+            $iconClass = 'fa-check-circle-o';
+        } else {
+            $listClass = ''; 
+            $iconClass = 'fa-times-circle-o';
+        }
+
+
+        $html .= '<li title="'.$locationName.'" class="location-list-item-small '.$listClass.'" data="'.$locationId.'">';
+
+            //image 
+            $html .= '<img src="'.$locationImage.'" class="location-image" height="20" width="20">';
+
+            //location information
+            $html .= '<div class="location-information">';
+
+                //name
+                $html .= '<span class="location-name">'.$locationName.'</span>';
+
+            $html .= '</div>';
+
+            //render appropriate icon
+            $html .= '<i class="location-selected-icon fa '.$iconClass.'" aria-hidden="true"></i>';
+
+
+        $html .= '</li>';
+        
+    }
+    
+
+    
+    return $html;
+    
+    
+    
+}
 
 ?>

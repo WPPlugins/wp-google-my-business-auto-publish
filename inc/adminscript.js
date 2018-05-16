@@ -252,6 +252,8 @@ jQuery(document).ready(function ($) {
     
     
     
+    
+    
     function getCurrentPageUrl(){
         
         var currentPage = window.location.href;
@@ -264,6 +266,7 @@ jQuery(document).ready(function ($) {
         return redirect;
         
     }
+    
     
     
     //common function to get query parameters from url
@@ -512,8 +515,38 @@ jQuery(document).ready(function ($) {
             return;
         }
         
+        var locations = '';
+        
+        //get locations
+        $( "#post-now-locations-list li" ).each(function( index ) {
+            
+            if($(this).hasClass('selected')){
+                
+                locations += $(this).attr('data')+',';       
+                
+            }
+            
+        });
         
         
+        //if theres no location selected dont do anything and show a warning
+        if(locations == ''){
+            $('.post-send-error-message').remove();
+            
+            $('<div class="notice notice-error is-dismissible post-send-error-message"><p>You need to share to at least one location.</p></div>').insertAfter('#post-now');
+
+            setTimeout(function() {
+                $('.post-send-error-message').slideUp();
+            }, 6000); 
+            
+            return;    
+            
+        } else {
+            locations = locations.replace(/,\s*$/, "");    
+        }
+        
+        
+        //console.log(locations);
         
         var data = {
                     'action': 'post_now_to_google',
@@ -525,6 +558,7 @@ jQuery(document).ready(function ($) {
                     'eventName': eventName,
                     'eventStart': eventStart,
                     'eventEnd': eventEnd,
+                    'locations': locations,
 
                     };
         
@@ -544,11 +578,25 @@ jQuery(document).ready(function ($) {
             
             if(response !== 'ERROR'){
                 
-                $('<div class="notice notice-success is-dismissible post-send-success-message"><p>The post has been sent to Google. View it <a href="'+response+'" target="_blank">here</a>.</p></div>').insertAfter('#post-now');
+                var urlMessage = '';   
+                
+                var responseAsArray = response.split('||');
+                
+                
+                for (var i = 0; i < responseAsArray.length; i++) {
+                    
+                    var splitUrlAndName = responseAsArray[i].split('|'); 
+                    
+                    urlMessage += '<a target="_blank" href="'+splitUrlAndName[0]+'">View post ('+splitUrlAndName[1]+')</a> '
+                    
+                }
+                
+                
+                $('<div class="notice notice-success is-dismissible post-send-success-message"><p>The post has been sent to Google. '+urlMessage+'</p></div>').insertAfter('#post-now');
 
                 setTimeout(function() {
                     $('.post-send-success-message').slideUp();
-                }, 6000);
+                }, 9000);
                 
             } else {
                 
@@ -649,7 +697,14 @@ jQuery(document).ready(function ($) {
         
         var pluginVersion = $(this).parent().attr('data-version');
         
-        //console.log(pluginVersion);
+        $('#wp_google_my_business_auto_publish_dismiss_welcome_message').val(pluginVersion);
+        
+//        $('#google_my_business_auto_publish_settings_form').ajaxSubmit({
+//            success: function(){
+//            }
+//        });
+        
+        console.log(pluginVersion);
         
 
         var data = {
@@ -860,6 +915,153 @@ jQuery(document).ready(function ($) {
         }
         
     });
+    
+    
+    //toggle locations for location selection
+    $('#wpwrap').on("click",".location-list-item", function(event){
+        event.preventDefault();
+        
+        var valueOfSetting = $('#wp_google_my_business_auto_publish_location_selection').val();
+        
+        var locationId = $(this).attr('data');
+        
+        if($(this).hasClass('selected')){
+            
+            //we need to remove the item
+            
+            var itemSelected = true;
+            
+            $(this).removeClass('selected');
+            
+            $(this).find('.location-selected-icon').removeClass('fa-check-circle-o');
+            $(this).find('.location-selected-icon').addClass('fa-times-circle-o');
+            
+            
+            var settingAsAnArray = valueOfSetting.split(',');
+            var positionInArray = settingAsAnArray.indexOf(locationId);
+            if (positionInArray > -1) {
+                settingAsAnArray.splice(positionInArray, 1);
+            }
+            
+            var newSettingValue = settingAsAnArray.join(",");
+            
+            
+            $('#wp_google_my_business_auto_publish_location_selection').val(newSettingValue);
+            
+        } else {
+            
+            //we need to add the item
+            
+            var itemSelected = false;  
+            
+            $(this).addClass('selected');
+            $(this).find('.location-selected-icon').removeClass('fa-times-circle-o');
+            $(this).find('.location-selected-icon').addClass('fa-check-circle-o');
+            
+            if(valueOfSetting == ''){
+                $('#wp_google_my_business_auto_publish_location_selection').val(locationId);    
+            } else {
+                $('#wp_google_my_business_auto_publish_location_selection').val(valueOfSetting+','+locationId);      
+            }
+            
+
+            
+        }
+        
+        //lets change the class
+        
+        
+        //console.log(itemSelected);
+        
+        
+    });
+    
+    
+    //toggle locations for default location selection
+    $('#wpwrap').on("click","#default-locations-list .location-list-item-small", function(event){
+        event.preventDefault();
+        
+        var valueOfSetting = $('#wp_google_my_business_auto_publish_default_locations').val();
+        
+        var locationId = $(this).attr('data');
+        
+        if($(this).hasClass('selected')){
+            
+            //we need to remove the item
+            
+            var itemSelected = true;
+            
+            $(this).removeClass('selected');
+            
+            $(this).find('.location-selected-icon').removeClass('fa-check-circle-o');
+            $(this).find('.location-selected-icon').addClass('fa-times-circle-o');
+            
+            
+            var settingAsAnArray = valueOfSetting.split(',');
+            var positionInArray = settingAsAnArray.indexOf(locationId);
+            if (positionInArray > -1) {
+                settingAsAnArray.splice(positionInArray, 1);
+            }
+            
+            var newSettingValue = settingAsAnArray.join(",");
+            
+            
+            $('#wp_google_my_business_auto_publish_default_locations').val(newSettingValue);
+            
+        } else {
+            
+            //we need to add the item
+            
+            var itemSelected = false;  
+            
+            $(this).addClass('selected');
+            $(this).find('.location-selected-icon').removeClass('fa-times-circle-o');
+            $(this).find('.location-selected-icon').addClass('fa-check-circle-o');
+            
+            if(valueOfSetting == ''){
+                $('#wp_google_my_business_auto_publish_default_locations').val(locationId);    
+            } else {
+                $('#wp_google_my_business_auto_publish_default_locations').val(valueOfSetting+','+locationId);      
+            }
+            
+
+            
+        }
+        
+    });
+    
+    
+    
+    //toggle locations for post now location selection
+    $('#wpwrap').on("click","#post-now-locations-list .location-list-item-small", function(event){
+        event.preventDefault();
+                
+        var locationId = $(this).attr('data');
+        
+        if($(this).hasClass('selected')){
+            
+            //we need to remove the item
+            $(this).removeClass('selected');
+            $(this).find('.location-selected-icon').removeClass('fa-check-circle-o');
+            $(this).find('.location-selected-icon').addClass('fa-times-circle-o');
+             
+        } else {
+            
+            //we need to add the item
+            $(this).addClass('selected');
+            $(this).find('.location-selected-icon').removeClass('fa-times-circle-o');
+            $(this).find('.location-selected-icon').addClass('fa-check-circle-o');
+
+        }
+
+
+    });
+    
+    
+    
+    
+    
+    
     
     
     

@@ -5,7 +5,7 @@
 * Requires at least: 4.0
 * Requires PHP: 5.2.4
 * Tested up to: 4.9.5
-* Stable tag: 1.1
+* Stable tag: 1.2
 * License: GPLv2 or later
 * License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,8 @@ Every post will automatically be published to Google My Business, however on eac
 On the 'All Posts/Pages/Custom Post Type' screen you will also see a share history timeline for each post.
 
 From the plugin settings you can also create a manual new post which isn't tied to any WordPress post/page/custom post type and you can also edit and remove past posts without even having to go to your Google My Business page.
+
+In version 1.2 of the plugin we have introduced full multiple location support! So you can select to use the plugin with multiple Google My Business locations, set your default locations and choose what locations to share to for each post!
 
 The plugin comes with an FAQ section accessible from the plugin settings page and it's transation friendly. There is no limit to the amount of posts you can create!
 
@@ -55,17 +57,21 @@ Frequently asked questions can be found under the help tab on the plugin setting
 
 1. Simple and secure authentication with your Google account with just 1 button click
 2. Select an account to share with
-3. Select a location you want to share with
+3. Select one or multiple locations you want to share with
 4. Create a default share message with dynamic shortcodes and the default button text as well as other sharing options
 5. Don't share posts by default and hide the posts column
 6. Create a post on Google My Business from the plugin settings
-7. View and remove posts from the plugin settings
+7. View, edit and remove posts from the plugin settings
 8. A simple FAQ to get you started
 9. A custom meta box to change the share message for a specific post to override the default share options set in the plugin settings
 
 
 
 == Changelog ==
+
+= 1.2 =
+* Now introducing the ability to share to multiple locations at once and change the locations for each post!
+* Lots of bug fixes 
 
 = 1.1 =
 * Now we cache location and account data for faster loading in the plugin settings
@@ -76,6 +82,10 @@ Frequently asked questions can be found under the help tab on the plugin setting
 * Initial launch of the plugin
 
 == Upgrade Notice ==
+
+= 1.2 =
+* Now introducing the ability to share to multiple locations at once and change the locations for each post!
+* Lots of bug fixes 
 
 = 1.1 =
 * Now we cache location and account data for faster loading in the plugin settings

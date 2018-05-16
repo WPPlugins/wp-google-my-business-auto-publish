@@ -20,6 +20,13 @@ function wp_google_my_business_auto_publish_settings_init() {
 		'wp_google_my_business_auto_publish_connect' 
 	);
     
+    add_settings_field( 
+		'wp_google_my_business_auto_publish_dismiss_welcome_message','', 
+		'wp_google_my_business_auto_publish_dismiss_welcome_message_render', 
+		'googleConnect', 
+		'wp_google_my_business_auto_publish_connect' 
+	);
+    
     
     //start account select section
 	register_setting( 'googleAccountSelect', 'wp_google_my_business_auto_publish_settings' );
@@ -74,6 +81,13 @@ function wp_google_my_business_auto_publish_settings_init() {
     add_settings_field( 
 		'wp_google_my_business_auto_publish_default_action_type','', 
 		'wp_google_my_business_auto_publish_default_action_type_render', 
+		'googleBusinessSharingOptionsPage', 
+		'wp_google_my_business_auto_publish_sharing_options' 
+	);
+    
+    add_settings_field( 
+		'wp_google_my_business_auto_publish_default_locations','', 
+		'wp_google_my_business_auto_publish_default_locations_render', 
 		'googleBusinessSharingOptionsPage', 
 		'wp_google_my_business_auto_publish_sharing_options' 
 	);
@@ -204,6 +218,10 @@ function wp_google_my_business_auto_publish_tab_memory_render() {
     wp_google_my_business_auto_publish_settings_code_generator('wp_google_my_business_auto_publish_tab_memory','Tab Memory','Remembers the last settings tab','text','','','','hidden-row');   
 }
 
+function wp_google_my_business_auto_publish_dismiss_welcome_message_render() {    
+    wp_google_my_business_auto_publish_settings_code_generator('wp_google_my_business_auto_publish_dismiss_welcome_message','Dismiss Welcome Message','','text','','','','hidden-row');   
+}
+
 
 
 //the following functions output the option html
@@ -231,19 +249,93 @@ function wp_google_my_business_auto_publish_account_selection_render() {
 //the following functions output the option html
 function wp_google_my_business_auto_publish_location_selection_render() { 
 
-    //create an empty array
-    $values = array();
     
     $getLocations = wp_google_my_business_auto_publish_get_locations();
+    $getLocationImages = wp_google_my_business_auto_publish_get_location_images();
+    
+    
+    //get existing settings
+    $pluginSettings = get_option('wp_google_my_business_auto_publish_settings');
+    $existingSetting = $pluginSettings['wp_google_my_business_auto_publish_location_selection'];
+    
+    if(isset($existingSetting)){
+        $settingToArray = explode(",",$existingSetting);     
+    } else {
+        $settingToArray = array();    
+    }
+    
     
     if($getLocations !== "ERROR"){
+        
+        $html = '<tr class="google_business_settings_row" valign="top"><td scope="row" colspan="2"><div class="inside">';
+        
+        $html .= '<h3 style="margin-bottom: 20px;">'.__('Select the locations you want to use with the plugin', 'wp-google_business-auto_publish' ).'</h3>';
+        
+        $html .= '<ul class="google-locations">';
+        
         foreach($getLocations as $location){
-            $values[$location['name']] = $location['locationName'];
-        }    
+            
+            $locationId = $location['name'];
+            $locationName = $location['locationName'];
+            $locationImage = $getLocationImages[$locationId];
+            
+            //check if list item is in setting
+            if(in_array($locationId, $settingToArray)){
+                $listClass = 'selected';
+                $iconClass = 'fa-check-circle-o';
+            } else {
+                $listClass = ''; 
+                $iconClass = 'fa-times-circle-o';
+            }
+            
+            
+            
+            $locationAddressLines = $location['address']['addressLines'];
+            
+            $locationStreet = '';
+            foreach($locationAddressLines as $addressLine){
+                $locationStreet .= $addressLine.', ';    
+            }
+                
+            $locationAddress = $locationStreet.$location['address']['locality'].', '.$location['address']['administrativeArea'].', '.$location['address']['postalCode'].', '.$location['address']['regionCode'];
+                
+                
+            
+            $html .= '<li class="location-list-item '.$listClass.'" data="'.$locationId.'">';
+            
+                //image 
+                $html .= '<img src="'.$locationImage.'" class="location-image" height="42" width="42">';
+                
+                //location information
+                $html .= '<div class="location-information">';
+                
+                    //name
+                    $html .= '<span class="location-name">'.$locationName.'</span>';
+
+                    //address
+                    $html .= '<span class="location-address">'.$locationAddress.'</span>';
+            
+                $html .= '</div>';
+            
+                //render appropriate icon
+                $html .= '<i class="location-selected-icon fa '.$iconClass.'" aria-hidden="true"></i>';
+                
+            
+            $html .= '</li>';
+            
+            
+            
+            
+        }  
+        
+        $html .= '</ul>';
+        $html .= '</div></td></tr>';
+        
+        echo $html;
+        
     }    
     
-    //$values = array('Business 1' => 'Business 1','Business 2' => 'Business 2','Business 3' => 'Business 3');
-    wp_google_my_business_auto_publish_settings_code_generator('wp_google_my_business_auto_publish_location_selection','Select Location','','select','',$values,'','');  
+    wp_google_my_business_auto_publish_settings_code_generator('wp_google_my_business_auto_publish_location_selection','Select Location(s)','','text','','','','hidden-row');  
     
 }
 
@@ -303,6 +395,45 @@ function wp_google_my_business_auto_publish_default_action_type_render() {
 }
 
 
+
+
+//the following functions output the option html
+function wp_google_my_business_auto_publish_default_locations_render() { 
+ $options = get_option( 'wp_google_my_business_auto_publish_settings' );
+	?>
+    <tr valign="top">
+        <td scope="row">
+            <label for="wp_google_my_business_auto_publish_default_locations"><?php _e('The default locations you want to share with', 'wp-google-my-business-auto-publish' ); ?></label>
+        </td>
+        <td>   
+            <?php
+                                            
+           
+
+            echo '<ul id="default-locations-list">';                                             
+            
+            //select items
+            if(isset($options['wp_google_my_business_auto_publish_default_locations'])){
+                $selectedItems = explode(",",$options['wp_google_my_business_auto_publish_default_locations']);    
+            } else {
+                $selectedItems = array();    
+            }
+            
+            echo wp_google_my_business_auto_publish_render_location_list_items($selectedItems);        
+    
+            echo '</ul>';                                              
+            ?>
+            
+            
+            
+
+            <input style="display:none;" name="wp_google_my_business_auto_publish_settings[wp_google_my_business_auto_publish_default_locations]" id="wp_google_my_business_auto_publish_default_locations" type="text" value="<?php if(isset($options['wp_google_my_business_auto_publish_default_locations'])) { echo esc_attr($options['wp_google_my_business_auto_publish_default_locations']); } ?>" class="regular-text" />    
+            
+        </td>
+    </tr>
+	<?php   
+    
+}
 
 
 

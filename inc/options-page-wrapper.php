@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
         //get options
         $options = get_option( 'wp_google_my_business_auto_publish_settings' );
         
-        if( !isset($options['dismiss_welcome_message']) || $options['dismiss_welcome_message'] != wp_google_my_business_auto_publish_get_version() ){
+        if( !isset($options['wp_google_my_business_auto_publish_dismiss_welcome_message']) || $options['wp_google_my_business_auto_publish_dismiss_welcome_message'] != wp_google_my_business_auto_publish_get_version() ){
  
             
         ?>

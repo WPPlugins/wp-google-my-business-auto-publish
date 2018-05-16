@@ -120,14 +120,19 @@ jQuery(document).ready(function ($) {
             //share to linkedin
             var thisLink = $(this);
             var postID = $(this).attr("data");
-
+            
+//            console.log(postID);
+        
             //do request    
             var data = {
             'action': 'post_to_google',
             'postID': postID, 
             };
 
-            jQuery.post(ajaxurl, data, function(response) { 
+            jQuery.post(ajaxurl, data, function(response) {
+                
+//                console.log(response);
+                
                 if(response == "success"){
                     
                     $('.google-share-sending-message').remove();
@@ -150,7 +155,7 @@ jQuery(document).ready(function ($) {
     
     
     //common function if any option changes
-    $(document).on('change dp.change', '#custom-share-message-google, #custom-button, #dont-sent-to-google-checkbox, #make-an-event-checkbox, #event-title-google, #event-start-date-time, #event-end-date-time', function(event) { 
+    $(document).on('change dp.change', '#custom-share-message-google, #custom-button, #dont-sent-to-google-checkbox, #make-an-event-checkbox, #event-title-google, #event-start-date-time, #event-end-date-time, #location-selection-google', function(event) { 
         
 
         //var itemChanged = $(this);
@@ -178,6 +183,8 @@ jQuery(document).ready(function ($) {
         var eventTitle = $('#event-title-google').val();
         var eventStartDateTime = $('#event-start-date-time').val();
         var eventEndDateTime = $('#event-end-date-time').val();
+        var locations = $('#location-selection-google').val();
+        
         
         //console.log(eventStartDateTime);
         
@@ -192,6 +199,7 @@ jQuery(document).ready(function ($) {
         'eventTitle': eventTitle,
         'eventStartDateTime': eventStartDateTime,
         'eventEndDateTime': eventEndDateTime,
+        'locations': locations,
         };
 
         jQuery.post(ajaxurl, data, function(response) { 
@@ -210,6 +218,63 @@ jQuery(document).ready(function ($) {
             }
         }); //end response  
   
+        
+    });
+    
+    
+    
+    
+    
+    //toggle locations for default location selection
+    $('#wpwrap').on("click","#post-meta-locations-list .location-list-item-small", function(event){
+        event.preventDefault();
+        
+        var valueOfSetting = $('#location-selection-google').val();
+        
+        var locationId = $(this).attr('data');
+        
+        if($(this).hasClass('selected')){
+            
+            //we need to remove the item
+            
+            var itemSelected = true;
+            
+            $(this).removeClass('selected');
+            
+            $(this).find('.location-selected-icon').removeClass('fa-check-circle-o');
+            $(this).find('.location-selected-icon').addClass('fa-times-circle-o');
+            
+            
+            var settingAsAnArray = valueOfSetting.split(',');
+            var positionInArray = settingAsAnArray.indexOf(locationId);
+            if (positionInArray > -1) {
+                settingAsAnArray.splice(positionInArray, 1);
+            }
+            
+            var newSettingValue = settingAsAnArray.join(",");
+            
+            
+            $('#location-selection-google').val(newSettingValue).change();
+            
+        } else {
+            
+            //we need to add the item
+            
+            var itemSelected = false;  
+            
+            $(this).addClass('selected');
+            $(this).find('.location-selected-icon').removeClass('fa-times-circle-o');
+            $(this).find('.location-selected-icon').addClass('fa-check-circle-o');
+            
+            if(valueOfSetting == ''){
+                $('#location-selection-google').val(locationId).change();   
+            } else {
+                $('#location-selection-google').val(valueOfSetting+','+locationId).change();      
+            }
+  
+        }
+        
+        
         
     });
     

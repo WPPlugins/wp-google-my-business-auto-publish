@@ -288,7 +288,7 @@ span.ui-accordion-header-icon.ui-icon.ui-icon-triangle-1-s {
 }
 
 
-#google_business_auto_publish_settings_form input, #google_business_auto_publish_settings_form textarea {
+#google_my_business_auto_publish_settings_form input, #google_my_business_auto_publish_settings_form textarea {
     border: 2px solid #ccc !important;
     box-shadow: none !important;
     padding-top: 7px !important;
@@ -298,7 +298,7 @@ span.ui-accordion-header-icon.ui-icon.ui-icon-triangle-1-s {
 }
 
 
-#google_business_auto_publish_settings_form input[type=checkbox] {
+#google_my_business_auto_publish_settings_form input[type=checkbox] {
     border: 2px solid #ccc !important;
     box-shadow: none !important;
     padding-bottom: 0px !important;
@@ -310,7 +310,7 @@ span.ui-accordion-header-icon.ui-icon.ui-icon-triangle-1-s {
     padding-top: 2px !important;
 }
 
-#google_business_auto_publish_settings_form select {
+#google_my_business_auto_publish_settings_form select {
     border: 2px solid #ccc !important;
     box-shadow: none !important;
     height: 33px !important;
@@ -360,39 +360,40 @@ span.ui-accordion-header-icon.ui-icon.ui-icon-triangle-1-s {
 }
 
 
-#manage-google-posts-table {
+.manage-google-posts-table {
     text-align: left;
     vertical-align: middle;
+    margin-bottom: 30px;
 }
 
-#manage-google-posts-table > thead > tr > th {
+.manage-google-posts-table > thead > tr > th {
     background: #24292d;
     color: #fff;
     padding: 6px 12px;
 }
 
-#manage-google-posts-table > tbody > tr > td {
+.manage-google-posts-table > tbody > tr > td {
     padding: 6px 12px;
 }
 
 
 
-#manage-google-posts-table > tbody > tr:nth-child(even) {
+.manage-google-posts-table > tbody > tr:nth-child(even) {
     background: #eeeeee;
 }
 
-#manage-google-posts-table i {
+.manage-google-posts-table i {
     font-size: 16px;
     
 }
 
-#manage-google-posts-table a:focus,#manage-google-posts-table i:focus {
+.manage-google-posts-table a:focus,.manage-google-posts-table i:focus {
     outline: none !important;
     box-shadow:none !important;
 }
 
 
-#manage-google-posts-table {
+.manage-google-posts-table {
     table-layout: fixed;
     width: 100%;
     
@@ -430,3 +431,67 @@ span.ui-accordion-header-icon.ui-icon.ui-icon-triangle-1-s {
 }
 .picker-switch.accordion-toggle {display: none !important;}
 /*.picker-switch {display: none !important;}*/
+
+
+.location-list-item {
+    border-radius: 4px;
+    box-shadow: 0px 0px 5px 0px rgba(0,0,0,.2);
+    padding: 10px;
+    margin-bottom: 10px;
+    cursor: pointer;
+}
+
+.location-list-item-small {
+    border-radius: 4px;
+    box-shadow: 0px 0px 5px 0px rgba(0,0,0,.2);
+    padding: 8px;
+    margin-bottom: 10px;
+    margin-right: 10px;
+    cursor: pointer;
+    display: inline-block;
+}
+
+.location-image {
+    display: inline-block;
+    margin-right: 10px;
+    vertical-align: middle;
+}
+
+.location-information {
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.location-information span {
+    display: block;
+}
+
+.location-list-item .location-name {
+    font-weight: bold;
+}
+
+.location-list-item-small .location-name {
+    font-weight: bold;
+    margin-right: 7px;
+    margin-left: -5px;
+}
+
+.location-address {
+    font-size: smaller;
+}
+
+.google-locations .location-selected-icon {
+    float: right;
+    font-size: 30px !important;
+    margin-top: 5px;
+}
+
+#default-locations-list .location-selected-icon, #post-now-locations-list .location-selected-icon {
+    font-size: 20px !important;
+    vertical-align: middle;
+    display: inline-block;
+}
+
+.location-list-item:not(.selected),.location-list-item-small:not(.selected) {
+ opacity: .5;   
+}
