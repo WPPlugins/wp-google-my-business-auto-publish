@@ -1,11 +1,11 @@
 === WP Google My Business Auto Publish ===
 * Contributors: northernbeacheswebsites
-* Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=BQ7KER3HH4NDN
+* Donate link: https://northernbeacheswebsites.com.au/product/donate-to-northern-beaches-websites/
 * Tags: google my business, google my business auto publish, google business, auto publish, autopublish, google business auto publish, social media auto publish, social network auto publish
 * Requires at least: 4.0
 * Requires PHP: 5.2.4
 * Tested up to: 4.9.6
-* Stable tag: 1.4
+* Stable tag: 1.6
 * License: GPLv2 or later
 * License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -69,6 +69,12 @@ Frequently asked questions can be found under the help tab on the plugin setting
 
 == Changelog ==
 
+= 1.6 =
+* Minor improvements to ui
+
+= 1.5 =
+* Minor improvement to how styles and scripts are loaded on admin pages 
+
 = 1.4 =
 * Fixed bug with share now functionality
 
@@ -88,6 +94,12 @@ Frequently asked questions can be found under the help tab on the plugin setting
 * Initial launch of the plugin
 
 == Upgrade Notice ==
+
+= 1.6 =
+* Minor improvements to ui
+
+= 1.5 =
+* Minor improvement to how styles and scripts are loaded on admin pages
 
 = 1.4 =
 * Fixed bug with share now functionality

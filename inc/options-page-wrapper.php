@@ -5,14 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 <div class="wrap">
     <div id="poststuff">
         <!--main heading-->
-        <h1 style="margin-bottom: 20px;"><i style="color: #4a8af4;" class="fa fa-google" aria-hidden="true"></i> <?php _e('WP Google My Business Auto Publish', 'wp-google-my-business-auto-publish' ); ?><div style="display: inline-block; margin-left: 10px; margin-top: -2px; position: absolute;">
-                    <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_top">
-                        <input type="hidden" name="cmd" value="_s-xclick">
-                        <input type="hidden" name="hosted_button_id" value="DA6P5SK9DYTU6">
-                        <input type="image" src="https://www.paypalobjects.com/en_AU/i/btn/btn_donate_LG.gif" border="0" name="submit" alt="PayPal – The safer, easier way to pay online!">
-                        <img alt="" border="0" src="https://www.paypalobjects.com/en_AU/i/scr/pixel.gif" width="1" height="1">
-                    </form>
-                </div></h1>
+        <h1 style="margin-bottom: 20px;"><i style="color: #4a8af4;" class="fa fa-google" aria-hidden="true"></i> <?php _e('WP Google My Business Auto Publish', 'wp-google-my-business-auto-publish' ); ?><a target="_blank" class="donate-button" href="https://northernbeacheswebsites.com.au/product/donate-to-northern-beaches-websites/">Donate now</a></h1>
         
         <!--notice message--> 
         
@@ -122,12 +115,13 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
             </div> <!--end tabs div-->     
         </form>
         <!--ad-->
-        <a id="custom-development" target="_blank" href="https://northernbeacheswebsites.com.au/contact/">
-            <div style="width: 100%; background-color: white; margin-bottom: 20px;">
-                <div style="padding: 0px 25px; text-align: center;">
-                    <img style="vertical-align: middle; max-width: 100%; height: auto;" src="<?php echo plugins_url( '/images/custom-development.jpg', __FILE__ ); ?>">
-                </div>
-            </div>
-        </a>
+        <?php
+
+            require('nbw.php');  
+            
+            echo northernbeacheswebsites_information();
+
+        ?>
+
     </div>
 </div>

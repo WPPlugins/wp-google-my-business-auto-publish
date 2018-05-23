@@ -131,19 +131,21 @@ jQuery(document).ready(function ($) {
 
             jQuery.post(ajaxurl, data, function(response) {
                 
-//                console.log(response);
+                console.log(response);
+
+                $('.google-share-sending-message').remove();
                 
                 if(response == "success"){
-                    
-                    $('.google-share-sending-message').remove();
-                    
                     thisLink.after('<p style="color: green; font-weight: bold;" class="google-share-success-message">Successfully Shared!</p>');
-
-                    setTimeout(function() {
-                    $('.google-share-success-message').slideUp();
-                    }, 3000);
-
+                } else {
+                    thisLink.after('<p style="color: red; font-weight: bold;" class="google-share-success-message">We tried to send the post but no location is selected for this post.</p>');
                 }
+
+                setTimeout(function() {
+                    $('.google-share-success-message').slideUp();
+                    }, 4000);
+
+
             }); //end response   
             
 

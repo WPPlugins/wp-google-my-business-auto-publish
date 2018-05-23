@@ -4,7 +4,7 @@
 *		Plugin Name: WP Google My Business Auto Publish
 *		Plugin URI: https://www.northernbeacheswebsites.com.au
 *		Description: Publish your latest posts to Google My Business automatically. 
-*		Version: 1.4
+*		Version: 1.6
 *		Author: Martin Gibson
 *		Text Domain: wp-google-my-business-auto-publish   
 *		Support: https://www.northernbeacheswebsites.com.au/contact
@@ -392,13 +392,13 @@ function wp_google_my_business_auto_publish_register_admin($hook)
         
         //scripts
         wp_enqueue_script( 'moment', plugins_url( '/inc/external/moment.min.js', __FILE__ ), array( 'jquery'));
-        wp_enqueue_script( 'timedatepicker-script', plugins_url( '/inc/external/bootstrap-datetimepicker.min.js', __FILE__ ), array( 'jquery'));
-        wp_enqueue_script( 'custom-admin-post-script', plugins_url( '/inc/postscript.js', __FILE__ ), array( 'jquery'));
+        wp_enqueue_script( 'timedatepicker-script', plugins_url( '/inc/external/bootstrap-datetimepicker.min.js', __FILE__ ), array( 'jquery'),'4.17.47',true);
+        wp_enqueue_script( 'custom-admin-post-script', plugins_url( '/inc/postscript.js', __FILE__ ), array( 'jquery'),wp_google_my_business_auto_publish_get_version());
         
         //styles
         wp_enqueue_style( 'timedatepicker-style', plugins_url( '/inc/external/bootstrap-datetimepicker.min.css', __FILE__ ));
         wp_enqueue_style( 'font-awesome-icons', plugins_url( '/inc/external/font-awesome.min.css', __FILE__ ));
-        wp_enqueue_style( 'custom-style', plugins_url( '/inc/poststyle.css', __FILE__ )); 
+        wp_enqueue_style( 'custom-style', plugins_url( '/inc/poststyle.css', __FILE__ ), array(),wp_google_my_business_auto_publish_get_version()); 
 
         
         
@@ -407,7 +407,7 @@ function wp_google_my_business_auto_publish_register_admin($hook)
     } elseif($wp_google_my_business_auto_publish_settings_page == $hook){
         
         //scripts
-        wp_enqueue_script( 'custom-admin-script', plugins_url( '/inc/adminscript.js', __FILE__ ), array( 'jquery','wp-color-picker' ),'5.20');
+        wp_enqueue_script( 'custom-admin-script', plugins_url( '/inc/adminscript.js', __FILE__ ), array( 'jquery','wp-color-picker' ),wp_google_my_business_auto_publish_get_version());
         wp_enqueue_script('jquery-ui-accordion');
         wp_enqueue_script('jquery-ui-tabs');
         wp_enqueue_script('jquery-form');
@@ -419,7 +419,7 @@ function wp_google_my_business_auto_publish_register_admin($hook)
         
 
         //styles
-        wp_enqueue_style( 'custom-admin-style', plugins_url( '/inc/adminstyle.css', __FILE__ ));
+        wp_enqueue_style( 'custom-admin-style', plugins_url( '/inc/adminstyle.css', __FILE__ ),array(),wp_google_my_business_auto_publish_get_version());
         wp_enqueue_style( 'font-awesome-icons', plugins_url( '/inc/external/font-awesome.min.css', __FILE__ ));
         wp_enqueue_style( 'timedatepicker-style', plugins_url( '/inc/external/bootstrap-datetimepicker.min.css', __FILE__ )); 
 
@@ -444,7 +444,7 @@ add_action( 'admin_enqueue_scripts', 'wp_google_my_business_auto_publish_registe
 function wp_google_my_business_auto_publish_plugin_links( $links, $file ) {
    if ( strpos( $file, 'wp-google-my-business-auto-publish.php' ) !== false ) {
       $new_links = array(
-               '<a href="https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=VGVE97KF74FVN" target="_blank">' . __('Donate') . '</a>',
+               '<a href="https://northernbeacheswebsites.com.au/product/donate-to-northern-beaches-websites/" target="_blank">' . __('Donate') . '</a>',
                '<a href="https://wordpress.org/support/plugin/wp-google-my-business-auto-publish" target="_blank">' . __('Support Forum') . '</a>',
             );
       $links = array_merge( $links, $new_links );
@@ -1066,6 +1066,14 @@ function wp_google_my_business_auto_publish_send_to_google_common($postID){
     
     $locationsToShareToAsArray = explode(",",$locationsToShareTo);
     
+    //if the array is empty return back the number
+    $countOfItemsInArray = count($locationsToShareToAsArray)-1;
+
+    if($countOfItemsInArray == 0){
+        return "no profile";
+    }
+
+
     //used to get location name
     $locationData = wp_google_my_business_auto_publish_get_specific_location();
     
@@ -1125,6 +1133,8 @@ function wp_google_my_business_auto_publish_send_to_google_common($postID){
         } //end 200 response save to log
         
     } //end for each location
+
+    return "success";
     
 }
 /**
@@ -1146,10 +1156,10 @@ function wp_google_my_business_auto_publish_send_to_google_instantly(){
     
 
     //call share method
-    wp_google_my_business_auto_publish_send_to_google_common($postID);
+    echo wp_google_my_business_auto_publish_send_to_google_common($postID);
     
     //return success
-    echo "success";
+    //echo "success";
     wp_die(); // this is required to terminate immediately and return a proper response
     
 }
