@@ -5,7 +5,7 @@
 * Requires at least: 4.0
 * Requires PHP: 5.2.4
 * Tested up to: 4.9.6
-* Stable tag: 1.6
+* Stable tag: 1.7
 * License: GPLv2 or later
 * License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -69,6 +69,9 @@ Frequently asked questions can be found under the help tab on the plugin setting
 
 == Changelog ==
 
+= 1.7 =
+* Bug fix caused by previous update 
+
 = 1.6 =
 * Minor improvements to ui
 
@@ -94,6 +97,9 @@ Frequently asked questions can be found under the help tab on the plugin setting
 * Initial launch of the plugin
 
 == Upgrade Notice ==
+
+= 1.7 =
+* Bug fix caused by previous update 
 
 = 1.6 =
 * Minor improvements to ui
