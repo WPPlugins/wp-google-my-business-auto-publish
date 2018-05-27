@@ -1056,12 +1056,223 @@ jQuery(document).ready(function ($) {
 
 
     });
+
+
+    //toggle location of reviews
+    $('#wpwrap').on("click",".review-list-item", function(event){
+        event.preventDefault();
+        
+        var valueOfSetting = $('#wp_google_my_business_auto_publish_hide_reviews').val();
+        
+        var reviewId = $(this).attr('data');
+        
+        if(!$(this).hasClass('selected')){
+            
+            //the item is currently hidden so we need to remove the review from the array
+            
+            var itemSelected = true;
+            
+            $(this).addClass('selected');
+            
+
+      
+
+            $(this).find('.review-selected-icon').removeClass('fa-eye-slash');
+            $(this).find('.review-selected-icon').addClass('fa-eye');
+            
+            
+            var settingAsAnArray = valueOfSetting.split(',');
+            var positionInArray = settingAsAnArray.indexOf(reviewId);
+            if (positionInArray > -1) {
+                settingAsAnArray.splice(positionInArray, 1);
+            }
+            
+            var newSettingValue = settingAsAnArray.join(",");
+            
+            
+            $('#wp_google_my_business_auto_publish_hide_reviews').val(newSettingValue);
+            
+        } else {
+            
+            //we need to add the item
+            
+            //console.log('I was ran');
+
+            var itemSelected = false;  
+            
+            
+            $(this).removeClass('selected');
+            $(this).find('.review-selected-icon').removeClass('fa-eye');
+            $(this).find('.review-selected-icon').addClass('fa-eye-slash');
+            
+            if(valueOfSetting == ''){
+                $('#wp_google_my_business_auto_publish_hide_reviews').val(reviewId);    
+            } else {
+                $('#wp_google_my_business_auto_publish_hide_reviews').val(valueOfSetting+','+reviewId);      
+            }
+
+        }
+        
+        //lets change the class
+        
+        
+        //console.log(itemSelected);
+        
+        
+    });
+    
+   
+    
+    function readmoreActivationSlick(){
+        $('.review-comment-readmore').readmore({
+                moreLink: '<a class="read-more-link" href="#">Read more...</a>', // (raw HTML)
+                lessLink: '<a class="read-less-link" href="#">Read less</a>', // (raw HTML)
+//                sectionCSS: 'display: block; width: 100%;', // (sets the styling of the blocks)
+                heightMargin: 16, // (in pixels, avoids collapsing blocks that are only slightly larger than maxHeight)
+                collapsedHeight: 36
+
+        }); 
+    }
+    
+
     
     
+
+    function shortcodeConstruction(){
+
+        //location
+        var location = $('.options .location').val();
+        //type
+        var type = $('.options .type').val();
+        //minimum stars
+        var minimumStars = $('.options .minimum-stars').val();
+        //sort by
+        var sortBy = $('.options .sort-by').val();
+        //sort order
+        var sortOrder = $('.options .sort-order').val();
+        //amount of reviews
+        var amountOfReviews = $('.options .review-amount').val();
+        //visible slides
+        var visibleSlides = $('.options .slides-page').val();
+        //slides to scroll
+        var slidesScroll = $('.options .slides-scroll').val();
+        //autoplay
+        if($('.options .autoplay').is(':checked')){
+            var autoplay = 'true';
+        } else {
+            var autoplay = 'false';
+        }
+        //autoplay speed
+        var autoplaySpeed = $('.options .speed').val();
+
+        //transition
+        var transition = $('.options .transition').val();
+
+
+
+        //read more
+        if($('.options .read-more').is(':checked')){
+            var readMore = 'true';
+        } else {
+            var readMore = 'false';
+        }
+
+        //show stars
+        if($('.options .show-stars').is(':checked')){
+            var showStars = 'true';
+        } else {
+            var showStars = 'false';
+        }
+
+        //show date
+        if($('.options .show-date').is(':checked')){
+            var showDate = 'true';
+        } else {
+            var showDate = 'false';
+        }
+        //show quote
+        if($('.options .show-quotes').is(':checked')){
+            var showQuote = 'true';
+        } else {
+            var showQuote = 'false';
+        }
+
+
+        //put options into input field
+        $('.shortcode-input').val('[gmb-review location="'+location+'" type="'+type+'" minimum-stars="'+minimumStars+'" sort-by="'+sortBy+'" sort-order="'+sortOrder+'" review-amount="'+amountOfReviews+'" slides-page="'+visibleSlides+'" slides-scroll="'+slidesScroll+'" autoplay="'+autoplay+'" speed="'+autoplaySpeed+'" transition="'+transition+'" read-more="'+readMore+'" show-stars="'+showStars+'" show-date="'+showDate+'" show-quotes="'+showQuote+'"]');
+
+
+        //$location,$type,$minimumStars,$sortBy,$sortOrder,$reviewAmount,$slidesPage,$slidesScroll,$autoplay,$speed,$transition,$readMore,$showStars,$showDate,$showQuotes
+
+        //do ajax call to update preview
+        var data = {
+            'action': 'update_shortcode_preview',
+            'location': location,
+            'type': type,
+            'minimumStars': minimumStars,
+            'sortBy': sortBy,
+            'sortOrder': sortOrder,
+            'reviewAmount': amountOfReviews,
+            'slidesPage': visibleSlides,
+            'slidesScroll': slidesScroll,
+            'autoplay': autoplay,
+            'speed': autoplaySpeed,
+            'transition': transition,
+            'readMore': readMore,
+            'showStars': showStars,
+            'showDate': showDate,
+            'showQuotes': showQuote,
+            };
+
+            jQuery.post(ajaxurl, data, function (response) {
+
+                // console.log(response);
+
+                $('#shortcode-preview').empty();
+
+                $('#shortcode-preview').append(response);
+
+                //instantiate slick slider
+                $('.make-me-slick').slick();
+                //instantiate readmore
+                readmoreActivationSlick();
+
+            });
+
+
+
+        
+
+    }
+
+    //run function when any input is changed
+    $(document).on('change', '.options select, .options input', function(event) { 
+        shortcodeConstruction();   
+    });
     
-    
-    
-    
+
+    //copy shortcode to clipboard on click
+    $(document).on("click", "#copy-shortcode", function (event) {
+        event.preventDefault();
+        
+        /* Get the text field */
+        var copyText = document.getElementById("shortcode-input");
+
+        /* Select the text field */
+        copyText.select();
+
+        /* Copy the text inside the text field */
+        document.execCommand("copy");
+
+        $('#copy-shortcode').html('<i class="fa fa-check-circle-o" aria-hidden="true"></i> Copied'); 
+        
+        setTimeout(function() {
+            
+            $('#copy-shortcode').html('<i class="fa fa-clipboard" aria-hidden="true"></i> Copy Shortcode');     
+        }, 2000);
+  
+
+    });
     
     
     

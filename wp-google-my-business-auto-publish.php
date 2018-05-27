@@ -4,7 +4,7 @@
 *		Plugin Name: WP Google My Business Auto Publish
 *		Plugin URI: https://www.northernbeacheswebsites.com.au
 *		Description: Publish your latest posts to Google My Business automatically. 
-*		Version: 1.7
+*		Version: 2.0
 *		Author: Martin Gibson
 *		Text Domain: wp-google-my-business-auto-publish   
 *		Support: https://www.northernbeacheswebsites.com.au/contact
@@ -56,6 +56,13 @@ require('inc/options-output.php');
 function wp_google_my_business_auto_publish_options_page() { 
     require('inc/options-page-wrapper.php');
 }
+/**
+* 
+*
+*
+* Include review shortcode
+*/
+require('inc/review-shortcode.php');
 /**
 * 
 *
@@ -407,6 +414,7 @@ function wp_google_my_business_auto_publish_register_admin($hook)
     } elseif($wp_google_my_business_auto_publish_settings_page == $hook){
         
         //scripts
+        wp_enqueue_script( 'slick', plugins_url( '/inc/external/slick.min.js', __FILE__ ), array( 'jquery'),1.9);
         wp_enqueue_script( 'custom-admin-script', plugins_url( '/inc/adminscript.js', __FILE__ ), array( 'jquery','wp-color-picker' ),wp_google_my_business_auto_publish_get_version());
         wp_enqueue_script('jquery-ui-accordion');
         wp_enqueue_script('jquery-ui-tabs');
@@ -420,8 +428,10 @@ function wp_google_my_business_auto_publish_register_admin($hook)
 
         //styles
         wp_enqueue_style( 'custom-admin-style', plugins_url( '/inc/adminstyle.css', __FILE__ ),array(),wp_google_my_business_auto_publish_get_version());
+        wp_enqueue_style( 'custom-frontend-style', plugins_url( '/inc/frontendstyle.css', __FILE__ ),array(),wp_google_my_business_auto_publish_get_version());
         wp_enqueue_style( 'font-awesome-icons', plugins_url( '/inc/external/font-awesome.min.css', __FILE__ ));
         wp_enqueue_style( 'timedatepicker-style', plugins_url( '/inc/external/bootstrap-datetimepicker.min.css', __FILE__ )); 
+        wp_enqueue_style( 'slick-style', plugins_url( '/inc/external/slick.css', __FILE__ ));
 
         
     } else {
@@ -435,6 +445,28 @@ function wp_google_my_business_auto_publish_register_admin($hook)
     
 }
 add_action( 'admin_enqueue_scripts', 'wp_google_my_business_auto_publish_register_admin' );
+/**
+* 
+*
+*
+* Load frontend styles and scripts
+*/
+function wp_google_my_business_auto_publish_register_frontend(){
+
+    //scripts
+    wp_enqueue_script( 'slick', plugins_url( '/inc/external/slick.min.js', __FILE__ ), array( 'jquery'),1.9);
+    wp_enqueue_script( 'custom-frontend-script', plugins_url( '/inc/frontendscript.js', __FILE__ ), array( 'jquery'),wp_google_my_business_auto_publish_get_version());
+    wp_enqueue_script('read-more-gmb', plugins_url('/inc/external/readmore.min.js', __FILE__ ), array( 'jquery'));
+
+    //styles
+    wp_enqueue_style( 'custom-frontend-style', plugins_url( '/inc/frontendstyle.css', __FILE__ ),array(),wp_google_my_business_auto_publish_get_version());
+    wp_enqueue_style( 'font-awesome-icons', plugins_url( '/inc/external/font-awesome.min.css', __FILE__ ));
+    wp_enqueue_style( 'slick-style', plugins_url( '/inc/external/slick.css', __FILE__ ));
+
+
+
+}
+add_action( 'wp_enqueue_scripts', 'wp_google_my_business_auto_publish_register_frontend' );
 /**
 * 
 *
@@ -2075,5 +2107,99 @@ function wp_google_my_business_auto_publish_render_location_list_items($selected
     
     
 }
+/**
+* 
+*
+*
+* function to get reviews for a particular location
+*/
+function wp_google_my_business_auto_publish_get_reviews($location) {
+
+    //parse location
+    $locationParsed = explode('/',$location);
+    $justLocation = $locationParsed[3];
+
+    $transientName = 'reviews_'.$justLocation;
+    
+    $getTransient = get_transient($transientName);
+        
+    //if the transient exists
+    if ($getTransient != false){
+
+        return $getTransient;
+
+    } else {
+        
+        //there's no transient so do the api call
+        $pluginSettings = get_option('wp_google_my_business_auto_publish_settings');
+        $accountName = $pluginSettings['wp_google_my_business_auto_publish_account_selection'];
+        
+        $response = wp_remote_get( 'https://mybusiness.googleapis.com/v4/'.$location.'/reviews?pageSize=200', array(
+            'headers' => array(
+                'Authorization' => 'Bearer '.wp_google_my_business_auto_publish_get_access_token(),
+            ),
+        ));
+        
+ 
+        if(200 == wp_remote_retrieve_response_code( $response )) {
+
+            $jsondata = json_decode($response['body'],true); 
+
+            $reviews = $jsondata['reviews'];
+
+            set_transient($transientName,$reviews,DAY_IN_SECONDS*1);
+            
+            return $reviews;
+
+        } else {
+            
+            return 'ERROR';
+            
+        }
+        
+    }
+
+
+
+}
+/**
+* 
+*
+*
+* This function updates the shortcode preview
+*/
+function wp_google_my_business_auto_publish_update_shortcode(){
+    
+    if (!current_user_can('manage_options')) {
+        wp_die();    
+    }
+
+    //set php variables from ajax variables
+
+    $location = $_POST['location'];
+    $type = $_POST['type'];
+    $minimumStars = intval($_POST['minimumStars']);
+    $sortBy = $_POST['sortBy'];
+    $sortOrder = $_POST['sortOrder'];
+    $reviewAmount = intval($_POST['reviewAmount']);
+    $slidesPage = intval($_POST['slidesPage']);
+    $slidesScroll = intval($_POST['slidesScroll']);
+    $autoplay = $_POST['autoplay'];
+    $speed = intval($_POST['speed']);
+    $transition = $_POST['transition'];
+    $readMore = $_POST['readMore'];
+    $showStars = $_POST['showStars'];
+    $showDate = $_POST['showDate'];
+    $showQuotes = $_POST['showQuotes'];
+
+    //return success
+    echo wp_google_my_business_auto_publish_review_shortcode_content($location,$type,$minimumStars,$sortBy,$sortOrder,$reviewAmount,$slidesPage,$slidesScroll,$autoplay,$speed,$transition,$readMore,$showStars,$showDate,$showQuotes);
+
+    wp_die(); // this is required to terminate immediately and return a proper response
+    
+}
+add_action( 'wp_ajax_update_shortcode_preview', 'wp_google_my_business_auto_publish_update_shortcode' );
+
+
 
 ?>

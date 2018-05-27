@@ -5,14 +5,16 @@
 * Requires at least: 4.0
 * Requires PHP: 5.2.4
 * Tested up to: 4.9.6
-* Stable tag: 1.7
+* Stable tag: 2.0
 * License: GPLv2 or later
 * License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
 
-WP Goolge My Business Auto Publish automatically publishes posts, custom posts and pages to your Goolge Business page.
+WP Goolge My Business Auto Publish automatically publishes posts, custom posts and pages to your Goolge Business page or display Google My Business reviews via a shortcode.
 
 == Description ==
+
+= Auto Publishing =
 
 WP Google My Business Auto Publish lets you publish posts, custom posts and pages automatically from WordPress to your Google My Business page. Posts can be scheduled as well!
 
@@ -28,9 +30,15 @@ On the 'All Posts/Pages/Custom Post Type' screen you will also see a share histo
 
 From the plugin settings you can also create a manual new post which isn't tied to any WordPress post/page/custom post type and you can also edit and remove past posts without even having to go to your Google My Business page.
 
-In version 1.2 of the plugin we have introduced full multiple location support! So you can select to use the plugin with multiple Google My Business locations, set your default locations and choose what locations to share to for each post!
+In version 1.2 of the plugin we have introduced full multiple location support! So you can select to use the plugin with multiple Google My Business locations, set your default locations and choose what locations to share to for each post! There is no limit to the amount of posts you can create!
 
-The plugin comes with an FAQ section accessible from the plugin settings page and it's transation friendly. There is no limit to the amount of posts you can create!
+= Reviews =
+
+Display reviews on any post, page or in a sidebar widget using the review shortcode builder in the plugin settings. Simply change the settings and get a live preview of your review slider or grid. Then copy and paste the shortcode into the desired position on your website. There are heaps of options to customise the look of the reviews and you can even manually exclude specific reviews from displaying. Reviews will be updated automatically once every day so there's no maintenance.
+
+= Great Support =
+
+The plugin comes with an FAQ section accessible from the plugin settings page and it's transation friendly. 
 
 
 == Installation ==
@@ -64,10 +72,14 @@ Frequently asked questions can be found under the help tab on the plugin setting
 7. View, edit and remove posts from the plugin settings
 8. A simple FAQ to get you started
 9. A custom meta box to change the share message for a specific post to override the default share options set in the plugin settings
-
+10. Create a shortcode to display reviews on any post, page or widget, get a live preview and exclude specific reviews from displaying
+11. An example of the reviews display on the frontend 
 
 
 == Changelog ==
+
+= 2.0 =
+* Now put reviews on your site!
 
 = 1.7 =
 * Bug fix caused by previous update 
@@ -97,6 +109,9 @@ Frequently asked questions can be found under the help tab on the plugin setting
 * Initial launch of the plugin
 
 == Upgrade Notice ==
+
+= 2.0 =
+* Now put reviews on your site!
 
 = 1.7 =
 * Bug fix caused by previous update 

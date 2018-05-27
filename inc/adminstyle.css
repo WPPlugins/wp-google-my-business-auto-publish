@@ -495,3 +495,54 @@ span.ui-accordion-header-icon.ui-icon.ui-icon-triangle-1-s {
 .location-list-item:not(.selected),.location-list-item-small:not(.selected) {
  opacity: .5;   
 }
+
+
+.review-list-item {
+    border-radius: 4px;
+    box-shadow: 0px 0px 5px 0px rgba(0,0,0,.2);
+    padding: 10px;
+    margin-bottom: 10px;
+    cursor: pointer;
+}
+
+.google-reviews .review-selected-icon {
+    float: right;
+    font-size: 30px !important;
+    margin-top: 5px;
+}
+
+.review-list-item:not(.selected) {
+    opacity: .5;   
+}
+
+.review-date {
+    font-size: x-small;
+    opacity: .7;
+    margin: 0px 7px;
+}
+.review-reviewer {
+    /* margin-top: 15px; */
+    font-weight: bold;
+}
+
+.review-rating i {
+    margin: 0px 1px;
+    color: #e3c007;
+}
+
+.review-comment {
+    font-style: italic;
+    display: block;
+    margin-top: 5px;
+    min-height: 18px;
+}
+
+.review-information {
+    display: inline-block;
+    width: calc(100% - 43px);
+}
+
+/* .shortcode-builder label {
+
+    display:block;
+} */

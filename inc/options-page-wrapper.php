@@ -79,12 +79,11 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
                     
                     <li><a class="nav-tab" href="#googleBusinessAdditionalOptionsPage"><i class="fa fa-cogs" aria-hidden="true"></i> <?php  _e('Additional Options', 'wp-google-my-business-auto-publish' ); ?></a></li>
                     
-                    
                     <li><a class="nav-tab" href="#googleBusinessPostNow"><i class="fa fa-paper-plane" aria-hidden="true"></i> <?php  _e('Post Now', 'wp-google-my-business-auto-publish' ); ?></a></li>
                     
-                    
                     <li><a class="nav-tab" href="#googleBusinessManagePosts"><i class="fa fa-thumb-tack" aria-hidden="true"></i> <?php  _e('Manage Posts', 'wp-google-my-business-auto-publish' ); ?></a></li>
-                    
+
+                    <li><a class="nav-tab" href="#googleBusinessReviews"><i class="fa fa-commenting" aria-hidden="true"></i> <?php  _e('Reviews', 'wp-google-my-business-auto-publish' ); ?></a></li>
                     
                     <li><a class="nav-tab" href="#googleBusinessHelpPage"><i class="fa fa-question" aria-hidden="true"></i> <?php _e('Help', 'wp-google-my-business-auto-publish' ); ?></a></li>
 
@@ -107,6 +106,8 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
                 wp_google_my_business_auto_publish_tab_content('googleBusinessPostNow');
                 
                 wp_google_my_business_auto_publish_tab_content('googleBusinessManagePosts');
+
+                wp_google_my_business_auto_publish_tab_content('googleBusinessReviews');
 
                 wp_google_my_business_auto_publish_tab_content('googleBusinessHelpPage');
 
