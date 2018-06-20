@@ -5,7 +5,7 @@
 * Requires at least: 4.0
 * Requires PHP: 5.2.4
 * Tested up to: 4.9.6
-* Stable tag: 2.1
+* Stable tag: 2.2
 * License: GPLv2 or later
 * License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,9 @@ Frequently asked questions can be found under the help tab on the plugin setting
 
 == Changelog ==
 
+= 2.2 =
+* Minor fix to reauthenticating by clearing transient
+
 = 2.1 =
 * Image fix for people who don't have a full thumbnail size
 
@@ -112,6 +115,9 @@ Frequently asked questions can be found under the help tab on the plugin setting
 * Initial launch of the plugin
 
 == Upgrade Notice ==
+
+= 2.2 =
+* Minor fix to reauthenticating by clearing transient
 
 = 2.1 =
 * Image fix for people who don't have a full thumbnail size
