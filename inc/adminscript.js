@@ -1273,6 +1273,32 @@ jQuery(document).ready(function ($) {
   
 
     });
+
+    //creates taxonomy item when add button is clicked
+    $('.wrap').on("click","#clear-all-settings-button",function(event) {
+        event.preventDefault();
+
+        // console.log('hey');
+
+        var confirmDeleteSettings = confirm("Are you sure you want to delete all plugin settings?");
+        if (confirmDeleteSettings == true) {
+            // console.log('continue');
+
+            var data = {
+                'action': 'delete_gmb_settings',
+                };
+
+            jQuery.post(ajaxurl, data, function (response) {
+
+                console.log(response);
+
+            });
+
+        }
+
+
+
+    });   
     
     
     

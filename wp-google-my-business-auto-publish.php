@@ -4,7 +4,7 @@
 *		Plugin Name: WP Google My Business Auto Publish
 *		Plugin URI: https://www.northernbeacheswebsites.com.au
 *		Description: Publish your latest posts to Google My Business automatically. 
-*		Version: 2.2
+*		Version: 2.3
 *		Author: Martin Gibson
 *		Text Domain: wp-google-my-business-auto-publish   
 *		Support: https://www.northernbeacheswebsites.com.au/contact
@@ -114,6 +114,13 @@ function wp_google_my_business_auto_publish_tab_content($tabName) {
                     <div>
                         
                         <?php _e('To make things load faster we temporarily store your location and account data for 7 days. If you just recently added a location or account, please re-authenticate from the <a class="open-tab" href="#googleConnect">Connect</a> tab and you should see your new accounts/locations.', 'wp-google-my-business-auto-publish' ); ?>
+                        
+                    </div>
+
+                    <h3><i class="fa fa-question-circle-o" aria-hidden="true"></i> <?php _e('How do I delete all the plugin settings?', 'wp-google-my-business-auto-publish' ); ?></h3>
+                    <div>
+                        
+                        <?php _e('Please click <a id="clear-all-settings-button" href="#">here</a>.', 'wp-google-my-business-auto-publish' ); ?>
                         
                     </div>
                     
@@ -242,101 +249,104 @@ function wp_google_my_business_auto_publish_tab_content($tabName) {
                                     $decodedBody = json_decode(preg_replace('/("\w+"):(\d+(\.\d+)?)/', '\\1:"\\2"', $response['body']), true); 
 
 
-                                    foreach($decodedBody['localPosts'] as $googlePost){
+                                    if(!empty($decodedBody['localPosts'])){
+                                        foreach($decodedBody['localPosts'] as $googlePost){
 
-                                        echo '<tr>';
-
-
-                                            $createdDateTime = $googlePost['createTime'];
-                                            $createdDateTime = strtotime($createdDateTime);
-                                            $createdDateTime = date(get_option('date_format').' '.get_option('time_format'),$createdDateTime);
-
-                                            $updatedDateTime = $googlePost['updateTime'];
-                                            $updatedDateTime = strtotime($updatedDateTime);
-                                            $updatedDateTime = date(get_option('date_format').' '.get_option('time_format'),$updatedDateTime);
-
-                                            echo '<td class="post-content">'.$googlePost['summary'].'</td>';
-                                            echo '<td class="post-link"><a target="_blank" href="'.$googlePost['searchUrl'].'"><i class="fa fa-link" aria-hidden="true"></i></a></td>';
-
-                                            echo '<td class="cta-link">';
-                                            if(isset($googlePost['callToAction'])){
-
-                                                echo '<a target="_blank" href="'.$googlePost['callToAction']['url'].'"><i class="fa fa-link" aria-hidden="true"></i></a>';
-
-                                                $postLinkData = $googlePost['callToAction']['url'];
-                                                $postActionData = $googlePost['callToAction']['actionType'];    
-
-                                            } else {
-                                                $postLinkData = '';
-                                                $postActionData = '';    
-                                            } 
-
-
-                                            echo '</td>';
-
-
-                                            echo '<td class="post-image">';
-                                            if(isset($googlePost['media']) && $googlePost['media'][0]['mediaFormat'] == 'PHOTO'){
-
-                                                echo '<a target="_blank" href="'.$googlePost['media'][0]['googleUrl'].'"><img style="object-fit: cover;" src="'.$googlePost['media'][0]['googleUrl'].'" height="50" width="50"></a>'; 
-
-                                                $postImage = $googlePost['media'][0]['googleUrl'];
-
-                                            } else {
-                                                $postImage = '';    
-                                            }
-
-                                            echo '</td>';
-
-                                            echo '<td class="post-created">'.$createdDateTime.'</td>';
-                                            echo '<td class="post-updated">'.$updatedDateTime.'</td>';
-
-                                            echo '<td class="manage-post">';
-
-                                            echo '<a style="margin-right:10px;" class="delete-google-post" data="'.$googlePost['name'].'" href="#"><i  class="fa fa-trash" aria-hidden="true"></i></a>';
-
-                                            //do event check
-                                            if(isset($googlePost['event'])){
-
-                                                $postEventName = $googlePost['event']['title'];
-
-                                                //May 9, 2018 03:47
-                                                //strtotime("2014-01-01 00:00:01")
-
-                                                $postEventStart = strtotime($googlePost['event']['schedule']['startDate']['year'].'-'.$googlePost['event']['schedule']['startDate']['month'].'-'.$googlePost['event']['schedule']['startDate']['day'].' '.$googlePost['event']['schedule']['startTime']['hours'].':'.$googlePost['event']['schedule']['startTime']['minutes']);
-
-                                                $postEventEnd = strtotime($googlePost['event']['schedule']['endDate']['year'].'-'.$googlePost['event']['schedule']['endDate']['month'].'-'.$googlePost['event']['schedule']['endDate']['day'].' '.$googlePost['event']['schedule']['endTime']['hours'].':'.$googlePost['event']['schedule']['endTime']['minutes']);
-
-
-                                                $postEventStart = date('F j, Y h:i',$postEventStart);
-                                                $postEventEnd = date('F j, Y h:i',$postEventEnd);
-
-                                            } else {
-                                                $postEventName = '';
-                                                $postEventStart = '';
-                                                $postEventEnd = '';    
-                                            }
-
-
-
-                                            echo '<a class="edit-google-post" data="'.$googlePost['name'].'"         
-
-                                            data-postContent="'.$googlePost['summary'].'"
-                                            data-postLink="'.$postLinkData.'"
-                                            data-postAction="'.$postActionData.'"
-                                            data-postImage="'.$postImage.'"
-                                            data-makeAnEvent="'.$googlePost['topicType'].'"
-                                            data-eventName="'.$postEventName.'"
-                                            data-eventStart="'.$postEventStart.'"
-                                            data-eventEnd="'.$postEventEnd.'"
-
-                                            href="#"><i class="fa fa-pencil-square-o" aria-hidden="true"></i></a>';
-
-                                            echo '</td>';
-
-                                        echo '</tr>';    
-
+                                            echo '<tr>';
+    
+    
+                                                $createdDateTime = $googlePost['createTime'];
+                                                $createdDateTime = strtotime($createdDateTime);
+                                                $createdDateTime = date(get_option('date_format').' '.get_option('time_format'),$createdDateTime);
+    
+                                                $updatedDateTime = $googlePost['updateTime'];
+                                                $updatedDateTime = strtotime($updatedDateTime);
+                                                $updatedDateTime = date(get_option('date_format').' '.get_option('time_format'),$updatedDateTime);
+    
+                                                echo '<td class="post-content">'.$googlePost['summary'].'</td>';
+                                                echo '<td class="post-link"><a target="_blank" href="'.$googlePost['searchUrl'].'"><i class="fa fa-link" aria-hidden="true"></i></a></td>';
+    
+                                                echo '<td class="cta-link">';
+                                                if(isset($googlePost['callToAction'])){
+    
+                                                    echo '<a target="_blank" href="'.$googlePost['callToAction']['url'].'"><i class="fa fa-link" aria-hidden="true"></i></a>';
+    
+                                                    $postLinkData = $googlePost['callToAction']['url'];
+                                                    $postActionData = $googlePost['callToAction']['actionType'];    
+    
+                                                } else {
+                                                    $postLinkData = '';
+                                                    $postActionData = '';    
+                                                } 
+    
+    
+                                                echo '</td>';
+    
+    
+                                                echo '<td class="post-image">';
+                                                if(isset($googlePost['media']) && $googlePost['media'][0]['mediaFormat'] == 'PHOTO'){
+    
+                                                    echo '<a target="_blank" href="'.$googlePost['media'][0]['googleUrl'].'"><img style="object-fit: cover;" src="'.$googlePost['media'][0]['googleUrl'].'" height="50" width="50"></a>'; 
+    
+                                                    $postImage = $googlePost['media'][0]['googleUrl'];
+    
+                                                } else {
+                                                    $postImage = '';    
+                                                }
+    
+                                                echo '</td>';
+    
+                                                echo '<td class="post-created">'.$createdDateTime.'</td>';
+                                                echo '<td class="post-updated">'.$updatedDateTime.'</td>';
+    
+                                                echo '<td class="manage-post">';
+    
+                                                echo '<a style="margin-right:10px;" class="delete-google-post" data="'.$googlePost['name'].'" href="#"><i  class="fa fa-trash" aria-hidden="true"></i></a>';
+    
+                                                //do event check
+                                                if(isset($googlePost['event'])){
+    
+                                                    $postEventName = $googlePost['event']['title'];
+    
+                                                    //May 9, 2018 03:47
+                                                    //strtotime("2014-01-01 00:00:01")
+    
+                                                    $postEventStart = strtotime($googlePost['event']['schedule']['startDate']['year'].'-'.$googlePost['event']['schedule']['startDate']['month'].'-'.$googlePost['event']['schedule']['startDate']['day'].' '.$googlePost['event']['schedule']['startTime']['hours'].':'.$googlePost['event']['schedule']['startTime']['minutes']);
+    
+                                                    $postEventEnd = strtotime($googlePost['event']['schedule']['endDate']['year'].'-'.$googlePost['event']['schedule']['endDate']['month'].'-'.$googlePost['event']['schedule']['endDate']['day'].' '.$googlePost['event']['schedule']['endTime']['hours'].':'.$googlePost['event']['schedule']['endTime']['minutes']);
+    
+    
+                                                    $postEventStart = date('F j, Y h:i',$postEventStart);
+                                                    $postEventEnd = date('F j, Y h:i',$postEventEnd);
+    
+                                                } else {
+                                                    $postEventName = '';
+                                                    $postEventStart = '';
+                                                    $postEventEnd = '';    
+                                                }
+    
+    
+    
+                                                echo '<a class="edit-google-post" data="'.$googlePost['name'].'"         
+    
+                                                data-postContent="'.$googlePost['summary'].'"
+                                                data-postLink="'.$postLinkData.'"
+                                                data-postAction="'.$postActionData.'"
+                                                data-postImage="'.$postImage.'"
+                                                data-makeAnEvent="'.$googlePost['topicType'].'"
+                                                data-eventName="'.$postEventName.'"
+                                                data-eventStart="'.$postEventStart.'"
+                                                data-eventEnd="'.$postEventEnd.'"
+    
+                                                href="#"><i class="fa fa-pencil-square-o" aria-hidden="true"></i></a>';
+    
+                                                echo '</td>';
+    
+                                            echo '</tr>';    
+    
+                                        }
                                     }
+
 
                                 }                         
 
@@ -1043,17 +1053,20 @@ function wp_google_my_business_auto_publish_send_to_google_common($postID){
     //check to see if there's a post thumbnail
     if(has_post_thumbnail($postID)){
 
-        if(get_the_post_thumbnail_url($postId, 'full') == false){
-            $thumbnailUrl = get_the_post_thumbnail_url($postId);
+
+        if(get_the_post_thumbnail_url($postID, 'full') !== false){
+            $thumbnailUrl = get_the_post_thumbnail_url($postID, 'full');
         } else {
-            $thumbnailUrl = get_the_post_thumbnail_url($postId, 'full');
+            $thumbnailUrl = get_the_post_thumbnail_url($postID);
+        } 
+
+        if($thumbnailUrl !== false){
+            $json['media'] = array(
+                'sourceUrl' => $thumbnailUrl,
+                'mediaFormat' => 'PHOTO',
+            ); 
         }
 
-
-        $json['media'] = array(
-            'sourceUrl' => $thumbnailUrl,
-            'mediaFormat' => 'PHOTO',
-        ); 
     }
     
 
@@ -1730,6 +1743,8 @@ function wp_google_my_business_auto_publish_get_location_images() {
                     $jsondata = json_decode($response['body'],true); 
 
                     $locationImages = $jsondata['mediaItems'];
+
+                    // var_dump($locationImages);
                     
                     //now cycle through all the images
                     foreach($locationImages as $locationImage){
@@ -2076,7 +2091,7 @@ function wp_google_my_business_auto_publish_render_location_list_items($selected
         
         $locationId = $location;
         $locationName = $locationData[$locationId];
-        $locationImage = $getLocationImages[$locationId];
+        
 
         //check if list item is in setting
         if(in_array($locationId, $selectedItems) || in_array('SHOW ALL ITEMS', $selectedItems)){
@@ -2090,8 +2105,14 @@ function wp_google_my_business_auto_publish_render_location_list_items($selected
 
         $html .= '<li title="'.$locationName.'" class="location-list-item-small '.$listClass.'" data="'.$locationId.'">';
 
-            //image 
-            $html .= '<img src="'.$locationImage.'" class="location-image" height="20" width="20">';
+
+            //image
+            //only do image if image exists
+            if(array_key_exists($locationId,$getLocationImages)){
+                $locationImage = $getLocationImages[$locationId]; 
+                $html .= '<img src="'.$locationImage.'" class="location-image" height="20" width="20">';
+            }
+            
 
             //location information
             $html .= '<div class="location-information">';
@@ -2208,6 +2229,30 @@ function wp_google_my_business_auto_publish_update_shortcode(){
     
 }
 add_action( 'wp_ajax_update_shortcode_preview', 'wp_google_my_business_auto_publish_update_shortcode' );
+/**
+* 
+*
+*
+* delete all plugin settings
+*/
+function wp_google_my_business_auto_publish_delete_all_plugin_settings() {
+    
+    //delete options    
+    delete_option('wp_google_my_business_auto_publish_auth_settings');
+    delete_option('wp_google_my_business_auto_publish_settings');
+
+    //delete transients
+    delete_transient('wp_google_my_business_auto_publish_location_images');
+    delete_transient('wp_google_my_business_auto_publish_accounts');
+    delete_transient('wp_google_my_business_auto_publish_locations');
+    delete_transient('wp_google_my_business_auto_publish_auth_settings');
+
+    echo 'SUCCESS';
+
+    wp_die(); 
+    
+}
+add_action( 'wp_ajax_delete_gmb_settings', 'wp_google_my_business_auto_publish_delete_all_plugin_settings' );
 
 
 

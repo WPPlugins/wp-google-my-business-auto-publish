@@ -668,7 +668,7 @@ function wp_google_my_business_auto_publish_location_selection_render() {
             
             $locationId = $location['name'];
             $locationName = $location['locationName'];
-            $locationImage = $getLocationImages[$locationId];
+            
             
             //check if list item is in setting
             if(in_array($locationId, $settingToArray)){
@@ -695,8 +695,12 @@ function wp_google_my_business_auto_publish_location_selection_render() {
             $html .= '<li class="location-list-item '.$listClass.'" data="'.$locationId.'">';
             
                 //image 
-                $html .= '<img src="'.$locationImage.'" class="location-image" height="42" width="42">';
-                
+                //only do image if image exists
+                if(array_key_exists($locationId,$getLocationImages)){
+                    $locationImage = $getLocationImages[$locationId];
+                    $html .= '<img src="'.$locationImage.'" class="location-image" height="42" width="42">';
+                }
+
                 //location information
                 $html .= '<div class="location-information">';
                 
