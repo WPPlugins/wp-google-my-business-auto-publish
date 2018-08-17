@@ -696,9 +696,12 @@ function wp_google_my_business_auto_publish_location_selection_render() {
             
                 //image 
                 //only do image if image exists
-                if(array_key_exists($locationId,$getLocationImages)){
-                    $locationImage = $getLocationImages[$locationId];
-                    $html .= '<img src="'.$locationImage.'" class="location-image" height="42" width="42">';
+
+                if(is_array($getLocationImages)){
+                    if(array_key_exists($locationId,$getLocationImages)){
+                        $locationImage = $getLocationImages[$locationId];
+                        $html .= '<img src="'.$locationImage.'" class="location-image" height="42" width="42">';
+                    }
                 }
 
                 //location information

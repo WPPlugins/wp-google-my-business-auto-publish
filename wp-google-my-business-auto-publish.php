@@ -4,7 +4,7 @@
 *		Plugin Name: WP Google My Business Auto Publish
 *		Plugin URI: https://www.northernbeacheswebsites.com.au
 *		Description: Publish your latest posts to Google My Business automatically. 
-*		Version: 2.3
+*		Version: 2.4
 *		Author: Martin Gibson
 *		Text Domain: wp-google-my-business-auto-publish   
 *		Support: https://www.northernbeacheswebsites.com.au/contact
@@ -1690,14 +1690,19 @@ function wp_google_my_business_auto_publish_get_locations() {
 function wp_google_my_business_auto_publish_get_specific_location() {
     
     $getLocations = wp_google_my_business_auto_publish_get_locations();
-    
-    //turn locations data into retrievable data via an associative array
-    $locationData = array();
-    foreach($getLocations as $getLocation){
-        $locationData[$getLocation['name']] = $getLocation['locationName'];    
+
+    if($getLocations !== 'ERROR'){
+        //turn locations data into retrievable data via an associative array
+        $locationData = array();
+        foreach($getLocations as $getLocation){
+            $locationData[$getLocation['name']] = $getLocation['locationName'];    
+        }
+        
+        return $locationData;
+
     }
     
-    return $locationData;
+    
     
 }
 /**
@@ -2083,6 +2088,8 @@ function wp_google_my_business_auto_publish_render_location_list_items($selected
     $enabledLocations = $options['wp_google_my_business_auto_publish_location_selection'];
     $enabledLocationsAsArray = explode(",",$enabledLocations);
     $getLocationImages = wp_google_my_business_auto_publish_get_location_images();
+
+    // print_r($getLocationImages);
     
     //turn locations data into retrievable data via an associative array
     $locationData = wp_google_my_business_auto_publish_get_specific_location();
@@ -2108,9 +2115,11 @@ function wp_google_my_business_auto_publish_render_location_list_items($selected
 
             //image
             //only do image if image exists
-            if(array_key_exists($locationId,$getLocationImages)){
-                $locationImage = $getLocationImages[$locationId]; 
-                $html .= '<img src="'.$locationImage.'" class="location-image" height="20" width="20">';
+            if(is_array($getLocationImages)){
+                if(array_key_exists($locationId,$getLocationImages)){
+                    $locationImage = $getLocationImages[$locationId]; 
+                    $html .= '<img src="'.$locationImage.'" class="location-image" height="20" width="20">';
+                }
             }
             
 
@@ -2144,6 +2153,10 @@ function wp_google_my_business_auto_publish_render_location_list_items($selected
 * function to get reviews for a particular location
 */
 function wp_google_my_business_auto_publish_get_reviews($location) {
+
+    if($location == ''){
+        return 'ERROR';
+    }
 
     //parse location
     $locationParsed = explode('/',$location);
