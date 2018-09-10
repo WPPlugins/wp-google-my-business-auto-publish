@@ -666,63 +666,64 @@ function wp_google_my_business_auto_publish_location_selection_render() {
         
         foreach($getLocations as $location){
             
-            $locationId = $location['name'];
-            $locationName = $location['locationName'];
-            
-            
-            //check if list item is in setting
-            if(in_array($locationId, $settingToArray)){
-                $listClass = 'selected';
-                $iconClass = 'fa-check-circle-o';
+            //lets check if the api is enabled
+            $locationIsLocalPostApiDisabled = $location['locationState']['isLocalPostApiDisabled'];
+
+            if(isset($locationIsLocalPostApiDisabled) && $locationIsLocalPostApiDisabled == true){
+                //do nothing
             } else {
-                $listClass = ''; 
-                $iconClass = 'fa-times-circle-o';
-            }
-            
-            
-            
-            $locationAddressLines = $location['address']['addressLines'];
-            
-            $locationStreet = '';
-            foreach($locationAddressLines as $addressLine){
-                $locationStreet .= $addressLine.', ';    
-            }
+                $locationId = $location['name'];
+                $locationName = $location['locationName'];
                 
-            $locationAddress = $locationStreet.$location['address']['locality'].', '.$location['address']['administrativeArea'].', '.$location['address']['postalCode'].', '.$location['address']['regionCode'];
-                
-                
-            
-            $html .= '<li class="location-list-item '.$listClass.'" data="'.$locationId.'">';
-            
-                //image 
-                //only do image if image exists
-
-                if(is_array($getLocationImages)){
-                    if(array_key_exists($locationId,$getLocationImages)){
-                        $locationImage = $getLocationImages[$locationId];
-                        $html .= '<img src="'.$locationImage.'" class="location-image" height="42" width="42">';
-                    }
+                //check if list item is in setting
+                if(in_array($locationId, $settingToArray)){
+                    $listClass = 'selected';
+                    $iconClass = 'fa-check-circle-o';
+                } else {
+                    $listClass = ''; 
+                    $iconClass = 'fa-times-circle-o';
                 }
-
-                //location information
-                $html .= '<div class="location-information">';
                 
-                    //name
-                    $html .= '<span class="location-name">'.$locationName.'</span>';
-
-                    //address
-                    $html .= '<span class="location-address">'.$locationAddress.'</span>';
-            
-                $html .= '</div>';
-            
-                //render appropriate icon
-                $html .= '<i class="location-selected-icon fa '.$iconClass.'" aria-hidden="true"></i>';
+                $locationAddressLines = $location['address']['addressLines'];
                 
-            
-            $html .= '</li>';
-            
-            
-            
+                $locationStreet = '';
+                foreach($locationAddressLines as $addressLine){
+                    $locationStreet .= $addressLine.', ';    
+                }
+                    
+                $locationAddress = $locationStreet.$location['address']['locality'].', '.$location['address']['administrativeArea'].', '.$location['address']['postalCode'].', '.$location['address']['regionCode'];
+                    
+                    
+                
+                $html .= '<li class="location-list-item '.$listClass.'" data="'.$locationId.'">';
+                
+                    //image 
+                    //only do image if image exists
+
+                    if(is_array($getLocationImages)){
+                        if(array_key_exists($locationId,$getLocationImages)){
+                            $locationImage = $getLocationImages[$locationId];
+                            $html .= '<img src="'.$locationImage.'" class="location-image" height="42" width="42">';
+                        }
+                    }
+
+                    //location information
+                    $html .= '<div class="location-information">';
+                    
+                        //name
+                        $html .= '<span class="location-name">'.$locationName.'</span>';
+
+                        //address
+                        $html .= '<span class="location-address">'.$locationAddress.'</span>';
+                
+                    $html .= '</div>';
+                
+                    //render appropriate icon
+                    $html .= '<i class="location-selected-icon fa '.$iconClass.'" aria-hidden="true"></i>';
+                    
+                
+                $html .= '</li>';
+            }
             
         }  
         

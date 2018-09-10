@@ -5,7 +5,7 @@
 * Requires at least: 4.0
 * Requires PHP: 5.2.4
 * Tested up to: 4.9.8
-* Stable tag: 2.6
+* Stable tag: 2.7
 * License: GPLv2 or later
 * License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,9 @@ Frequently asked questions can be found under the help tab on the plugin setting
 
 == Changelog ==
 
+= 2.7 =
+* Removal of locations that are not API enabled to remove false hope
+
 = 2.6 =
 * Better error reporting when using share now feature
 
@@ -132,6 +135,9 @@ Frequently asked questions can be found under the help tab on the plugin setting
 * Initial launch of the plugin
 
 == Upgrade Notice ==
+
+= 2.7 =
+* Removal of locations that are not API enabled to remove false hope
 
 = 2.6 =
 * Better error reporting when using share now feature
