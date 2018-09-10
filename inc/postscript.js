@@ -137,8 +137,10 @@ jQuery(document).ready(function ($) {
                 
                 if(response == "success"){
                     thisLink.after('<p style="color: green; font-weight: bold;" class="google-share-success-message">Successfully Shared!</p>');
-                } else {
+                } else if(response == "no profile"){
                     thisLink.after('<p style="color: red; font-weight: bold;" class="google-share-success-message">We tried to send the post but no location is selected for this post.</p>');
+                } else {
+                    thisLink.after('<p style="color: orange; font-weight: bold;" class="google-share-success-message">There was an error: '+response+'</p>');
                 }
 
                 setTimeout(function() {

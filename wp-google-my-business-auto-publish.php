@@ -4,7 +4,7 @@
 *		Plugin Name: WP Google My Business Auto Publish
 *		Plugin URI: https://www.northernbeacheswebsites.com.au
 *		Description: Publish your latest posts to Google My Business automatically. 
-*		Version: 2.5
+*		Version: 2.6
 *		Author: Martin Gibson
 *		Text Domain: wp-google-my-business-auto-publish   
 *		Support: https://www.northernbeacheswebsites.com.au/contact
@@ -1133,7 +1133,9 @@ function wp_google_my_business_auto_publish_send_to_google_common($postID){
     //used to get location name
     $locationData = wp_google_my_business_auto_publish_get_specific_location();
     
-    
+
+    //create an array which will hold statuses
+    $returnStatuses = array();
     
     //loop through locations
     foreach($locationsToShareToAsArray as $location){
@@ -1146,10 +1148,10 @@ function wp_google_my_business_auto_publish_send_to_google_common($postID){
             'body' => $json,
         ));    
 
-
+        $status = wp_remote_retrieve_response_code($response);
 
         //only save to log if successful
-        if ( 200 == wp_remote_retrieve_response_code($response) ) {
+        if ( 200 == $status ) {
 
             //save the response to a new meta option 
             //get and decode the response    
@@ -1175,7 +1177,7 @@ function wp_google_my_business_auto_publish_send_to_google_common($postID){
                     array_push($existingShares,$share); 
                 }
                 array_push($existingShares,$googleResponse);
-                update_post_meta($postID, '_sent_to_google',$existingShares);
+                 update_post_meta($postID, '_sent_to_google',$existingShares);
 
             } else {
                 update_post_meta($postID, '_sent_to_google',array($googleResponse));     
@@ -1186,11 +1188,26 @@ function wp_google_my_business_auto_publish_send_to_google_common($postID){
             //add the post meta which prevents the post being shared again
             update_post_meta($postID, '_dont_share_post_google','yes');
 
-        } //end 200 response save to log
+            //push success to array
+            array_push($returnStatuses,'success');
+
+        } else {
+            // $error_message = wp_remote_retrieve_response_message( $response );
+            $decodedBody = json_decode(preg_replace('/("\w+"):(\d+(\.\d+)?)/', '\\1:"\\2"', $response['body']), true); 
+            array_push($returnStatuses,$status.' '.$decodedBody['error']['status'].' '.$decodedBody['error']['message']);
+        }
         
     } //end for each location
 
-    return "success";
+    $returnMessage = 'success';
+
+    foreach($returnStatuses as $statusItem){
+        if($statusItem !== 'success'){
+            $returnMessage = $statusItem;
+        }
+    }
+
+    return $returnMessage;
     
 }
 /**
