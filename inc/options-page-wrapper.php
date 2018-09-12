@@ -81,7 +81,7 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 
         <!--start form-->
-        <form id='google_my_business_auto_publish_settings_form' action='options.php' method='post'>
+        <form data="<?php echo wp_google_my_business_auto_publish_get_access_token(); ?>" id='google_my_business_auto_publish_settings_form' action='options.php' method='post'>
             <!--start tabs-->
             <div id="tabs" class="nav-tab-wrapper"> 
                 <ul class="tab-titles">
