@@ -113,6 +113,11 @@ function wp_google_my_business_auto_publish_review_shortcode_content($location,$
             $transition = '"fade": false,';    
         }
 
+        //output custom css for readmore version
+        if($readMore == 'true'){
+            $html .= '<style>.gmb-reviews .slick-list {height: auto !important;}</style>';
+        }
+
         if($type == "slider"){
             $html .= '<div class="gmb-reviews make-me-slick" data-slick=\'{'.$transition.' "adaptiveHeight": true,"arrows": false,"dots": true,"infinite": true,"autoplaySpeed":'.$speed.',"slidesToShow":'.$slidesPage.', "slidesToScroll":'.$slidesScroll.', "autoplay":'.$autoplay.'    }\'>';
         } else {

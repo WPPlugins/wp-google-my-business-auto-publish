@@ -4,7 +4,7 @@
 *		Plugin Name: WP Google My Business Auto Publish
 *		Plugin URI: https://www.northernbeacheswebsites.com.au
 *		Description: Publish your latest posts to Google My Business automatically. 
-*		Version: 2.8
+*		Version: 2.9
 *		Author: Martin Gibson
 *		Text Domain: wp-google-my-business-auto-publish   
 *		Support: https://www.northernbeacheswebsites.com.au/contact
@@ -123,6 +123,18 @@ function wp_google_my_business_auto_publish_tab_content($tabName) {
                         <?php _e('Please click <a id="clear-all-settings-button" href="#">here</a>.', 'wp-google-my-business-auto-publish' ); ?>
                         
                     </div>
+
+
+
+                    <h3><i class="fa fa-question-circle-o" aria-hidden="true"></i> <?php _e('How do I make reviews left aligned using the shortcode?', 'wp-google-my-business-auto-publish' ); ?></h3>
+                    <div>
+                        
+                        <?php _e('You need to insert CSS onto your site to make it left aligned. The following code should do it: <code>.gmb-review {text-align: left !important;} .gmb-reviews .slick-dots {text-align: left !important;}</code> additional styling may be necessary depending on your theme.', 'wp-google-my-business-auto-publish' ); ?>
+                        
+                    </div>
+
+
+
                     
                     <h3><i class="fa fa-question-circle-o" aria-hidden="true"></i> <?php _e('I am having issues with the plugin, what can I Do', 'wp-google-my-business-auto-publish' ); ?></h3>
                     <div>

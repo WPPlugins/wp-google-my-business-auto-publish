@@ -5,7 +5,7 @@
 * Requires at least: 4.0
 * Requires PHP: 5.2.4
 * Tested up to: 4.9.8
-* Stable tag: 2.8
+* Stable tag: 2.9
 * License: GPLv2 or later
 * License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,9 @@ Frequently asked questions can be found under the help tab on the plugin setting
 
 == Changelog ==
 
+= 2.9 =
+* Minor enhancement to the styling of reviews with read more
+
 = 2.8 =
 * We now output location diagnostic information in the plugin diagnostic/help section to help identify issues with your GMB location as oppose to our actual plugin
 
@@ -138,6 +141,9 @@ Frequently asked questions can be found under the help tab on the plugin setting
 * Initial launch of the plugin
 
 == Upgrade Notice ==
+
+= 2.9 =
+* Minor enhancement to the styling of reviews with read more
 
 = 2.8 =
 * We now output location diagnostic information in the plugin diagnostic/help section to help identify issues with your GMB location as oppose to our actual plugin
