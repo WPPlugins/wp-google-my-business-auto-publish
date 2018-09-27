@@ -4,7 +4,7 @@
 *		Plugin Name: WP Google My Business Auto Publish
 *		Plugin URI: https://www.northernbeacheswebsites.com.au
 *		Description: Publish your latest posts to Google My Business automatically. 
-*		Version: 2.9
+*		Version: 2.10
 *		Author: Martin Gibson
 *		Text Domain: wp-google-my-business-auto-publish   
 *		Support: https://www.northernbeacheswebsites.com.au/contact
@@ -1092,12 +1092,27 @@ function wp_google_my_business_auto_publish_send_to_google_common($postID){
         } 
 
         if($thumbnailUrl !== false){
-            $json['media'] = array(
-                'sourceUrl' => $thumbnailUrl,
-                'mediaFormat' => 'PHOTO',
-            ); 
-        }
 
+            //do additional check for dimensions
+            $imageInfo = getimagesize($thumbnailUrl);
+
+            //get file size
+            $headers = get_headers($thumbnailUrl, true);
+            
+            if ( isset($headers['Content-Length']) ) {
+                $imageSize = intval($headers['Content-Length']);
+            } else {
+                $imageSize = 10241;
+            }
+        
+
+            if( $imageInfo[0] > 250 && $imageInfo[1] > 250 && $imageSize > 10240 ){
+                $json['media'] = array(
+                    'sourceUrl' => $thumbnailUrl,
+                    'mediaFormat' => 'PHOTO',
+                ); 
+            }
+        }
     }
     
 
@@ -1486,10 +1501,27 @@ function wp_google_my_business_auto_publish_post_now_to_google() {
 
     //check to see if there's a post thumbnail
     if( strlen($postImage) > 7 && strpos($postImage, 'http') !== false){
-        $json['media'] = array(
-            'sourceUrl' => $postImage,
-            'mediaFormat' => 'PHOTO',
-        ); 
+
+        //do additional check for dimensions
+        $imageInfo = getimagesize($postImage);
+
+        //get file size
+        $headers = get_headers($postImage, true);
+        
+        if ( isset($headers['Content-Length']) ) {
+            $imageSize = intval($headers['Content-Length']);
+        } else {
+            $imageSize = 10241;
+        }
+
+        if( $imageInfo[0] > 250 && $imageInfo[1] > 250 && $imageSize > 10240 ){
+            $json['media'] = array(
+                'sourceUrl' => $postImage,
+                'mediaFormat' => 'PHOTO',
+            ); 
+        }
+
+
     }
     
 
@@ -2038,10 +2070,29 @@ function wp_google_my_business_auto_publish_update_google_post() {
 
     //check to see if there's a post thumbnail
     if( strlen($postImage) > 7 && strpos($postImage, 'http') !== false){
-        $json['media'] = array(
-            'sourceUrl' => $postImage,
-            'mediaFormat' => 'PHOTO',
-        ); 
+
+        //do additional check for dimensions
+        $imageInfo = getimagesize($postImage);
+
+        //get file size
+        $headers = get_headers($postImage, true);
+        
+        if ( isset($headers['Content-Length']) ) {
+            $imageSize = intval($headers['Content-Length']);
+        } else {
+            $imageSize = 10241;
+        }
+
+
+        if( $imageInfo[0] > 250 && $imageInfo[1] > 250 && $imageSize > 10240 ){
+            $json['media'] = array(
+                'sourceUrl' => $postImage,
+                'mediaFormat' => 'PHOTO',
+            ); 
+        }
+
+
+
         
         //if the original image is a good image lets put that into the update make
         if (strpos($originalPostImage, 'googleusercontent.com') !== false) {
