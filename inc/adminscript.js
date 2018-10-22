@@ -571,7 +571,7 @@ jQuery(document).ready(function ($) {
         
         jQuery.post(ajaxurl, data, function (response) {
             
-            //console.log(response);  
+            console.log(response);  
             
             
             $('.post-send-loading-message').remove();

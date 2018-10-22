@@ -5,7 +5,7 @@
 * Requires at least: 4.0
 * Requires PHP: 5.2.4
 * Tested up to: 4.9.8
-* Stable tag: 2.10
+* Stable tag: 2.11
 * License: GPLv2 or later
 * License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,9 @@ Frequently asked questions can be found under the help tab on the plugin setting
 
 == Changelog ==
 
+= 2.11 =
+* Updated help section to address image requirements
+
 = 2.10 =
 * The plugin now checks that the image is of adequate size and dimensions before sharing - this will remove some share errors
 
@@ -144,6 +147,9 @@ Frequently asked questions can be found under the help tab on the plugin setting
 * Initial launch of the plugin
 
 == Upgrade Notice ==
+
+= 2.11 =
+* Updated help section to address image requirements
 
 = 2.10 =
 * The plugin now checks that the image is of adequate size and dimensions before sharing - this will remove some share errors

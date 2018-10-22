@@ -4,7 +4,7 @@
 *		Plugin Name: WP Google My Business Auto Publish
 *		Plugin URI: https://www.northernbeacheswebsites.com.au
 *		Description: Publish your latest posts to Google My Business automatically. 
-*		Version: 2.10
+*		Version: 2.11
 *		Author: Martin Gibson
 *		Text Domain: wp-google-my-business-auto-publish   
 *		Support: https://www.northernbeacheswebsites.com.au/contact
@@ -130,6 +130,14 @@ function wp_google_my_business_auto_publish_tab_content($tabName) {
                     <div>
                         
                         <?php _e('You need to insert CSS onto your site to make it left aligned. The following code should do it: <code>.gmb-review {text-align: left !important;} .gmb-reviews .slick-dots {text-align: left !important;}</code> additional styling may be necessary depending on your theme.', 'wp-google-my-business-auto-publish' ); ?>
+                        
+                    </div>
+
+
+                    <h3><i class="fa fa-question-circle-o" aria-hidden="true"></i> <?php _e('Images are not being shared to Google My Business?', 'wp-google-my-business-auto-publish' ); ?></h3>
+                    <div>
+                        
+                        <?php _e('Google My Business has an unusual image requirements and we enforce these requirements in the plugin. If your image does not meet Google\'s standards we will still share the post but it will just have no image. You need to make sure that the width AND height of the image is at least 250px AND the file size is greater then 10kb. Please ensure the file type of your image is standard like a jpg or png. If you are absolutely sure your image meets these requirements and it still is not being shared please raise a support request.', 'wp-google-my-business-auto-publish' ); ?>
                         
                     </div>
 
@@ -1591,7 +1599,9 @@ function wp_google_my_business_auto_publish_post_now_to_google() {
             }
 
         } else {
-            $responseMessage .= 'ERROR';      
+            $responseMessage .= 'ERROR';  
+            // $responseMessage .= wp_remote_retrieve_response_message( $response ).' '.wp_remote_retrieve_response_code($response);
+            
         }
     
     } //end for each
@@ -2089,23 +2099,21 @@ function wp_google_my_business_auto_publish_update_google_post() {
                 'sourceUrl' => $postImage,
                 'mediaFormat' => 'PHOTO',
             ); 
+
+             //if the original image is a good image lets put that into the update make
+            if (strpos($originalPostImage, 'googleusercontent.com') !== false) {
+                
+                //get the image identifier
+                $lastSlashInString = strrpos($originalPostImage, "/")+1;
+                $imageIdentifier = substr($originalPostImage,$lastSlashInString);
+                
+                $imageUpdateMask = ',media.'.$imageIdentifier.'.mediaFormat,media.'.$imageIdentifier.'.googleUrl';
+                
+            } else {
+                $imageUpdateMask = ',media.a.mediaFormat,media.a.googleUrl';    
+            }
         }
 
-
-
-        
-        //if the original image is a good image lets put that into the update make
-        if (strpos($originalPostImage, 'googleusercontent.com') !== false) {
-            
-            //get the image identifier
-            $lastSlashInString = strrpos($originalPostImage, "/")+1;
-            $imageIdentifier = substr($originalPostImage,$lastSlashInString);
-            
-            $imageUpdateMask = ',media.'.$imageIdentifier.'.mediaFormat,media.'.$imageIdentifier.'.googleUrl';
-            
-        } else {
-            $imageUpdateMask = ',media.a.mediaFormat,media.a.googleUrl';    
-        }
              
     } else {
         $imageUpdateMask = '';     
