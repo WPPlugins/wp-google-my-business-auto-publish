@@ -5,7 +5,7 @@
 * Requires at least: 4.0
 * Requires PHP: 5.2.4
 * Tested up to: 4.9.8
-* Stable tag: 2.11
+* Stable tag: 2.12
 * License: GPLv2 or later
 * License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,9 @@ Frequently asked questions can be found under the help tab on the plugin setting
 
 == Changelog ==
 
+= 2.12 =
+* New option to disable frontend styles in additional options tab in the plugin settings
+
 = 2.11 =
 * Updated help section to address image requirements
 
@@ -147,6 +150,9 @@ Frequently asked questions can be found under the help tab on the plugin setting
 * Initial launch of the plugin
 
 == Upgrade Notice ==
+
+= 2.12 =
+* New option to disable frontend styles in additional options tab in the plugin settings
 
 = 2.11 =
 * Updated help section to address image requirements
