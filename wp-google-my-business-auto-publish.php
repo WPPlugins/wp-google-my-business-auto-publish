@@ -4,7 +4,7 @@
 *		Plugin Name: WP Google My Business Auto Publish
 *		Plugin URI: https://www.northernbeacheswebsites.com.au
 *		Description: Publish your latest posts to Google My Business automatically. 
-*		Version: 2.12
+*		Version: 2.13
 *		Author: Martin Gibson
 *		Text Domain: wp-google-my-business-auto-publish   
 *		Support: https://www.northernbeacheswebsites.com.au/contact
@@ -447,7 +447,7 @@ function wp_google_my_business_auto_publish_register_admin($hook)
     if(in_array($hook, array('post.php', 'post-new.php' , 'edit.php') )){
         
         //scripts
-        wp_enqueue_script( 'moment', plugins_url( '/inc/external/moment.min.js', __FILE__ ), array( 'jquery'));
+        wp_enqueue_script( 'moment-wp-google-auto-publish', plugins_url( '/inc/external/moment.min.js', __FILE__ ), array( 'jquery'));
         wp_enqueue_script( 'timedatepicker-script', plugins_url( '/inc/external/bootstrap-datetimepicker.min.js', __FILE__ ), array( 'jquery'),'4.17.47',true);
         wp_enqueue_script( 'custom-admin-post-script', plugins_url( '/inc/postscript.js', __FILE__ ), array( 'jquery'),wp_google_my_business_auto_publish_get_version());
         
@@ -468,7 +468,7 @@ function wp_google_my_business_auto_publish_register_admin($hook)
         wp_enqueue_script('jquery-ui-accordion');
         wp_enqueue_script('jquery-ui-tabs');
         wp_enqueue_script('jquery-form');
-        wp_enqueue_script( 'moment', plugins_url( '/inc/external/moment.min.js', __FILE__ ), array( 'jquery'));
+        wp_enqueue_script( 'moment-wp-google-auto-publish', plugins_url( '/inc/external/moment.min.js', __FILE__ ), array( 'jquery'));
         wp_enqueue_script( 'timedatepicker-script', plugins_url( '/inc/external/bootstrap-datetimepicker.min.js', __FILE__ ), array( 'jquery'));
         
         wp_enqueue_media(); 
