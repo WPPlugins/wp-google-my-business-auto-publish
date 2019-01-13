@@ -28,9 +28,6 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
         ?>
         
         <?php
-
-
-        var_dump();
         
         //get options
         $options = get_option( 'wp_google_my_business_auto_publish_settings' );

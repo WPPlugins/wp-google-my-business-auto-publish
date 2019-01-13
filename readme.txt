@@ -5,7 +5,7 @@
 * Requires at least: 4.0
 * Requires PHP: 5.2.4
 * Tested up to: 5.0.0
-* Stable tag: 2.13
+* Stable tag: 2.14
 * License: GPLv2 or later
 * License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,9 @@ Frequently asked questions can be found under the help tab on the plugin setting
 
 == Changelog ==
 
+= 2.14 =
+* Removal of testing code
+
 = 2.13 =
 * tested with WordPress 5.0
 
@@ -153,6 +156,9 @@ Frequently asked questions can be found under the help tab on the plugin setting
 * Initial launch of the plugin
 
 == Upgrade Notice ==
+
+= 2.14 =
+* Removal of testing code
 
 = 2.13 =
 * tested with WordPress 5.0
