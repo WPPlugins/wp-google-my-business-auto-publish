@@ -13,11 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
         echo '<div class="notice notice-error">';
             echo '<h3 style="margin-top: 15px;" >Upgrade to AutoSocial now!</h3>';
 
-            echo '<p>WP Google My Business Auto Publish has now been put into maintenance mode which means we are only going to maintain the core functionality and provide limited support. However we are now focusing our efforts on our new plugin <a href="https://northernbeacheswebsites.com.au/autosocial/">AutoSocial</a> which provides the same functionality as WP Google My Business Auto Publish but adds Facebook, LinkedIn and Twitter and many more cool features!</p>';
-
-            echo '<p>By moving everything to one premium plugin it means I can better consolidate my development time and release new features and provide better support.</p>';
-
-            echo '<p>If you have previously made a donation prior to 30 August 2018, please speak to me to get a special offer with AutoSocial.</p>';
+            echo '<p>WP Google My Business Auto Publish has now been put into maintenance mode which means we are only going to maintain the core functionality and provide limited support. However we are now focusing our efforts on our new plugin <a href="https://northernbeacheswebsites.com.au/autosocial/">AutoSocial</a> which provides the same functionality as WP Google My Business Auto Publish but adds Facebook, LinkedIn and Twitter and many more cool features including support for <a target="_blank" href="https://wordpress.org/plugins/woocommerce/">WooCommerce</a> products to Google My Business Products and <a target="_blank" href="https://wordpress.org/plugins/the-events-calendar/">The Events Calendar</a> to Google My Business Events!</p>';
 
             echo '<a style="margin-top: 5px !important; margin-left: 0px !important; color: white !important;" href="https://northernbeacheswebsites.com.au/autosocial/" class="button button-primary">
             Learn More</a>';
