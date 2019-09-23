@@ -3,6 +3,10 @@
 function wp_google_my_business_auto_publish_review_shortcode( $atts ) {
 
 
+    //enqueue styles and scripts
+    wp_enqueue_script(array('slick','custom-frontend-script','read-more-gmb'));   
+    wp_enqueue_style(array('custom-frontend-style','font-awesome-icons','slick-style'));
+
     $a = shortcode_atts( array(
             'location' => '', 
             'type' => 'slider', //also accepts false 

@@ -4,7 +4,7 @@
 *		Plugin Name: WP Google My Business Auto Publish
 *		Plugin URI: https://www.northernbeacheswebsites.com.au
 *		Description: Publish your latest posts to Google My Business automatically. 
-*		Version: 2.15
+*		Version: 2.16
 *		Author: Martin Gibson
 *		Text Domain: wp-google-my-business-auto-publish   
 *		Support: https://www.northernbeacheswebsites.com.au/contact
@@ -503,22 +503,22 @@ add_action( 'admin_enqueue_scripts', 'wp_google_my_business_auto_publish_registe
 function wp_google_my_business_auto_publish_register_frontend(){
 
 
-    //get options
-    $options = get_option( 'wp_google_my_business_auto_publish_settings' );
-    $disableFrontend = $options['wp_google_my_business_auto_publish_disable_frontend'];
+    // //get options
+    // $options = get_option( 'wp_google_my_business_auto_publish_settings' );
+    // $disableFrontend = $options['wp_google_my_business_auto_publish_disable_frontend'];
 
-    if(!isset($disableFrontend)){
+    // if(!isset($disableFrontend)){
         //scripts
-        wp_enqueue_script( 'slick', plugins_url( '/inc/external/slick.min.js', __FILE__ ), array( 'jquery'),1.9);
-        wp_enqueue_script( 'custom-frontend-script', plugins_url( '/inc/frontendscript.js', __FILE__ ), array( 'jquery'),wp_google_my_business_auto_publish_get_version());
-        wp_enqueue_script('read-more-gmb', plugins_url('/inc/external/readmore.min.js', __FILE__ ), array( 'jquery'));
+        wp_register_script( 'slick', plugins_url( '/inc/external/slick.min.js', __FILE__ ), array( 'jquery'),1.9);
+        wp_register_script( 'custom-frontend-script', plugins_url( '/inc/frontendscript.js', __FILE__ ), array( 'jquery'),wp_google_my_business_auto_publish_get_version());
+        wp_register_script('read-more-gmb', plugins_url('/inc/external/readmore.min.js', __FILE__ ), array( 'jquery'));
 
         //styles
-        wp_enqueue_style( 'custom-frontend-style', plugins_url( '/inc/frontendstyle.css', __FILE__ ),array(),wp_google_my_business_auto_publish_get_version());
-        wp_enqueue_style( 'font-awesome-icons', plugins_url( '/inc/external/font-awesome.min.css', __FILE__ ));
-        wp_enqueue_style( 'slick-style', plugins_url( '/inc/external/slick.css', __FILE__ ));
+        wp_register_style( 'custom-frontend-style', plugins_url( '/inc/frontendstyle.css', __FILE__ ),array(),wp_google_my_business_auto_publish_get_version());
+        wp_register_style( 'font-awesome-icons', plugins_url( '/inc/external/font-awesome.min.css', __FILE__ ));
+        wp_register_style( 'slick-style', plugins_url( '/inc/external/slick.css', __FILE__ ));
 
-    }
+    // }
 
     
 

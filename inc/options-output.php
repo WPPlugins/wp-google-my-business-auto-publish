@@ -130,12 +130,12 @@ function wp_google_my_business_auto_publish_settings_init() {
 		'wp_google_my_business_auto_publish_additional_options' 
     );
 
-    add_settings_field( 
-		'wp_google_my_business_auto_publish_disable_frontend','', 
-		'wp_google_my_business_auto_publish_disable_frontend_render', 
-		'googleBusinessAdditionalOptionsPage', 
-		'wp_google_my_business_auto_publish_additional_options' 
-    );
+    // add_settings_field( 
+	// 	'wp_google_my_business_auto_publish_disable_frontend','', 
+	// 	'wp_google_my_business_auto_publish_disable_frontend_render', 
+	// 	'googleBusinessAdditionalOptionsPage', 
+	// 	'wp_google_my_business_auto_publish_additional_options' 
+    // );
     
     //start reviews options section
 	register_setting( 'googleBusinessReviews', 'wp_google_my_business_auto_publish_settings' );
@@ -674,9 +674,7 @@ function wp_google_my_business_auto_publish_location_selection_render() {
         foreach($getLocations as $location){
             
             //lets check if the api is enabled
-            $locationIsLocalPostApiDisabled = $location['locationState']['isLocalPostApiDisabled'];
-
-            if(isset($locationIsLocalPostApiDisabled) && $locationIsLocalPostApiDisabled == true){
+            if(isset($location['locationState']['isLocalPostApiDisabled']) && $location['locationState']['isLocalPostApiDisabled'] == true){
                 //do nothing
             } else {
                 $locationId = $location['name'];
@@ -898,10 +896,10 @@ function wp_google_my_business_auto_publish_default_share_render() {
     
 }
 
-//the following functions output the option html
-function wp_google_my_business_auto_publish_disable_frontend_render() { 
-    wp_google_my_business_auto_publish_settings_code_generator('wp_google_my_business_auto_publish_disable_frontend','Disable frontend styles and scripts','This is used for the reviews part of the plugin.','checkbox','','','','');  
-}
+// //the following functions output the option html
+// function wp_google_my_business_auto_publish_disable_frontend_render() { 
+//     wp_google_my_business_auto_publish_settings_code_generator('wp_google_my_business_auto_publish_disable_frontend','Disable frontend styles and scripts','This is used for the reviews part of the plugin.','checkbox','','','','');  
+// }
 
 
 
