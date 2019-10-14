@@ -4,7 +4,7 @@
 *		Plugin Name: WP Google My Business Auto Publish
 *		Plugin URI: https://www.northernbeacheswebsites.com.au
 *		Description: Publish your latest posts to Google My Business automatically. 
-*		Version: 2.16
+*		Version: 2.17
 *		Author: Martin Gibson
 *		Text Domain: wp-google-my-business-auto-publish   
 *		Support: https://www.northernbeacheswebsites.com.au/contact
@@ -1214,51 +1214,58 @@ function wp_google_my_business_auto_publish_send_to_google_common($postID){
 
         $status = wp_remote_retrieve_response_code($response);
 
-        //only save to log if successful
-        if ( 200 == $status ) {
-
-            //save the response to a new meta option 
-            //get and decode the response    
-            $decodedBody = json_decode(preg_replace('/("\w+"):(\d+(\.\d+)?)/', '\\1:"\\2"', $response['body']), true); 
-
-            //get current date and time in the wordpress format and to the wordpress timezone    
-            $dateTime = date(get_option('date_format').' '.get_option('time_format'),strtotime(get_option('gmt_offset').' hours'));    
-
-            $sharedUrl = sanitize_text_field($decodedBody['searchUrl']);
+        if ( ! is_wp_error( $response ) ) {
 
             
 
+            //only save to log if successful
+            if ( 200 == $status ) {
 
-            //get the current time and create a link that goes to the post    
-            $googleResponse = '<a target="_blank" href="'.$sharedUrl.'">'.$dateTime.' ('.$locationData[$location].')</a>';   
+                //save the response to a new meta option 
+                //get and decode the response    
+                $decodedBody = json_decode(preg_replace('/("\w+"):(\d+(\.\d+)?)/', '\\1:"\\2"', $response['body']), true); 
 
-            //update the post meta with time and URL        
-            //if the post hasn't been shared before send an array with the data if it has been shared get the existing array and append the new item to the array
-            if(metadata_exists('post',$postID,'_sent_to_google')){
+                //get current date and time in the wordpress format and to the wordpress timezone    
+                $dateTime = date(get_option('date_format').' '.get_option('time_format'),strtotime(get_option('gmt_offset').' hours'));    
 
-                $existingShares = array();
-                foreach(get_post_meta($postID, '_sent_to_google', true ) as $share){
-                    array_push($existingShares,$share); 
-                }
-                array_push($existingShares,$googleResponse);
-                 update_post_meta($postID, '_sent_to_google',$existingShares);
+                $sharedUrl = sanitize_text_field($decodedBody['searchUrl']);
+
+                
+
+
+                //get the current time and create a link that goes to the post    
+                $googleResponse = '<a target="_blank" href="'.$sharedUrl.'">'.$dateTime.' ('.$locationData[$location].')</a>';   
+
+                //update the post meta with time and URL        
+                //if the post hasn't been shared before send an array with the data if it has been shared get the existing array and append the new item to the array
+                if(metadata_exists('post',$postID,'_sent_to_google')){
+
+                    $existingShares = array();
+                    foreach(get_post_meta($postID, '_sent_to_google', true ) as $share){
+                        array_push($existingShares,$share); 
+                    }
+                    array_push($existingShares,$googleResponse);
+                    update_post_meta($postID, '_sent_to_google',$existingShares);
+
+                } else {
+                    update_post_meta($postID, '_sent_to_google',array($googleResponse));     
+                }   
+
+
+
+                //add the post meta which prevents the post being shared again
+                update_post_meta($postID, '_dont_share_post_google','yes');
+
+                //push success to array
+                array_push($returnStatuses,'success');
 
             } else {
-                update_post_meta($postID, '_sent_to_google',array($googleResponse));     
-            }   
-
-
-
-            //add the post meta which prevents the post being shared again
-            update_post_meta($postID, '_dont_share_post_google','yes');
-
-            //push success to array
-            array_push($returnStatuses,'success');
-
+                $decodedBody = json_decode(preg_replace('/("\w+"):(\d+(\.\d+)?)/', '\\1:"\\2"', $response['body']), true); 
+                array_push($returnStatuses,$status.' '.$decodedBody['error']['status'].' '.$decodedBody['error']['message']);
+            }
         } else {
-            // $error_message = wp_remote_retrieve_response_message( $response );
-            $decodedBody = json_decode(preg_replace('/("\w+"):(\d+(\.\d+)?)/', '\\1:"\\2"', $response['body']), true); 
-            array_push($returnStatuses,$status.' '.$decodedBody['error']['status'].' '.$decodedBody['error']['message']);
+            $error_message = wp_remote_retrieve_response_message( $response );
+            array_push($returnStatuses,$status.' '.$error_message);    
         }
         
     } //end for each location
