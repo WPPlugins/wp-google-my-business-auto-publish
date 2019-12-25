@@ -83,8 +83,20 @@ function wp_google_my_business_auto_publish_review_shortcode_content($location,$
                     $reviewsParsed[$review['name']] = $ratingTranslated[$review['starRating']];    
                 }
 
+                //the review may not have a comment so let's resolve this
+                if(array_key_exists('comment',$review)){
+                    $review_comment = $review['comment'];
+                } else {
+                    $review_comment = '';    
+                }
+
                 //lets store the data of the review for later retrieval
-                $reviewsData[$review['name']] = array('reviewer'=>$review['reviewer']['displayName'],'date'=>$review['createTime'],'rating'=>$ratingTranslated[$review['starRating']],'comment'=>$review['comment']);
+                $reviewsData[$review['name']] = array(
+                    'reviewer' => $review['reviewer']['displayName'],
+                    'date' => $review['createTime'],
+                    'rating' => $ratingTranslated[$review['starRating']],
+                    'comment' => $review_comment
+                );
             }
         }
 
