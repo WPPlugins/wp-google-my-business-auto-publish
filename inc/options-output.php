@@ -1030,7 +1030,7 @@ function wp_google_my_business_auto_publish_dont_share_types_render() {
             <?php
             
             $args = array(
-               'public'   => true,
+            //    'public'   => true,
                '_builtin' => false
             );
 
