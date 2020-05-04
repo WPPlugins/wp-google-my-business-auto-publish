@@ -4,7 +4,7 @@
 *		Plugin Name: WP Google My Business Auto Publish
 *		Plugin URI: https://www.northernbeacheswebsites.com.au
 *		Description: Publish your latest posts to Google My Business automatically. 
-*		Version: 2.19
+*		Version: 2.20
 *		Author: Martin Gibson
 *		Text Domain: wp-google-my-business-auto-publish   
 *		Support: https://www.northernbeacheswebsites.com.au/contact
@@ -1854,22 +1854,23 @@ function wp_google_my_business_auto_publish_get_location_images() {
 
                     $jsondata = json_decode($response['body'],true); 
 
-                    $locationImages = $jsondata['mediaItems'];
+                    if(array_key_exists('mediaItems',$jsondata)){
+                        $locationImages = $jsondata['mediaItems'];
 
-                    // var_dump($locationImages);
-                    
-                    //now cycle through all the images
-                    foreach($locationImages as $locationImage){
-                        if($locationImage['locationAssociation']['category'] == 'PROFILE'){
-                            $locationProfileImage = $locationImage['thumbnailUrl'];  
-                        }
+                        // var_dump($locationImages);
                         
-                    } //end foreach
-                    
-                    if(isset($locationProfileImage)){ 
-                        $locationImagesArray[$locationName] = $locationProfileImage;    
+                        //now cycle through all the images
+                        foreach($locationImages as $locationImage){
+                            if($locationImage['locationAssociation']['category'] == 'PROFILE'){
+                                $locationProfileImage = $locationImage['thumbnailUrl'];  
+                            }
+                            
+                        } //end foreach
+                        
+                        if(isset($locationProfileImage)){ 
+                            $locationImagesArray[$locationName] = $locationProfileImage;    
+                        }
                     }
-                    
                     
                 } //end if success
                 
