@@ -688,17 +688,21 @@ function wp_google_my_business_auto_publish_location_selection_render() {
                     $listClass = ''; 
                     $iconClass = 'fa-times-circle-o';
                 }
+
+
+                if(array_key_exists('addressLines',$location['address'])){
+                    $locationAddressLines = $location['address']['addressLines'];
                 
-                $locationAddressLines = $location['address']['addressLines'];
-                
-                $locationStreet = '';
-                foreach($locationAddressLines as $addressLine){
-                    $locationStreet .= $addressLine.', ';    
+                    $locationStreet = '';
+                    foreach($locationAddressLines as $addressLine){
+                        $locationStreet .= $addressLine.', ';    
+                    }
+                        
+                    $locationAddress = $locationStreet.$location['address']['locality'].', '.$location['address']['administrativeArea'].', '.$location['address']['postalCode'].', '.$location['address']['regionCode'];
+                } else {
+                    $locationAddress = '';
                 }
-                    
-                $locationAddress = $locationStreet.$location['address']['locality'].', '.$location['address']['administrativeArea'].', '.$location['address']['postalCode'].', '.$location['address']['regionCode'];
-                    
-                    
+  
                 
                 $html .= '<li class="location-list-item '.$listClass.'" data="'.$locationId.'">';
                 

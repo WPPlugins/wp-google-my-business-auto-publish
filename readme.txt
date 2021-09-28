@@ -4,8 +4,8 @@
 * Tags: google my business, google my business auto publish, google business, auto publish, autopublish, google business auto publish, social media auto publish, social network auto publish
 * Requires at least: 4.0
 * Requires PHP: 5.2.4
-* Tested up to: 5.4.1
-* Stable tag: 2.20
+* Tested up to: 5.8.1
+* Stable tag: 2.22
 * License: GPLv2 or later
 * License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,7 +42,7 @@ The plugin comes with an FAQ section accessible from the plugin settings page an
 
 = Announcing AutoSocial =
 
-WP Google My Business Auto Publish has now been put into maintenance mode which means we are only going to maintain the functionality and provide limited support. However we are now focusing our efforts on our new plugin AutoSocial which provides the same functionality as WP Google My Business Auto Publish but adds Facebook, LinkedIn and Twitter and many more cool features! [Learn more](https://northernbeacheswebsites.com.au/autosocial/)
+WP Google My Business Auto Publish has now been put into maintenance mode which means we are only going to maintain the functionality and provide limited support. However we are now focusing our efforts on our new plugin AutoSocial which provides the same functionality as WP Google My Business Auto Publish but adds Facebook, LinkedIn, Twitter and Instagram, as well as many more cool features! [Learn more](https://northernbeacheswebsites.com.au/autosocial/)
 
 == Installation ==
 
@@ -80,6 +80,13 @@ Frequently asked questions can be found under the help tab on the plugin setting
 
 
 == Changelog ==
+
+= 2.22 =
+* Testing to WordPress 5.8.1
+* Updated messaging for AutoSocial - we now publish to Instagram
+
+= 2.21 =
+* Minor bug fixes
 
 = 2.20 =
 * Removal of error message when there are no images
@@ -176,6 +183,13 @@ Frequently asked questions can be found under the help tab on the plugin setting
 * Initial launch of the plugin
 
 == Upgrade Notice ==
+
+= 2.22 =
+* Testing to WordPress 5.8.1
+* Updated messaging for AutoSocial - we now publish to Instagram
+
+= 2.21 =
+* Minor bug fixes
 
 = 2.20 =
 * Removal of error message when there are no images

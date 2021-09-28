@@ -4,7 +4,7 @@
 *		Plugin Name: WP Google My Business Auto Publish
 *		Plugin URI: https://www.northernbeacheswebsites.com.au
 *		Description: Publish your latest posts to Google My Business automatically. 
-*		Version: 2.20
+*		Version: 2.22
 *		Author: Martin Gibson
 *		Text Domain: wp-google-my-business-auto-publish   
 *		Support: https://www.northernbeacheswebsites.com.au/contact
@@ -1841,38 +1841,38 @@ function wp_google_my_business_auto_publish_get_location_images() {
         if($existingLocations !== "ERROR"){
             foreach($existingLocations as $location){
                 
-                $locationName = $location['name'];
+                // $locationName = $location['name'];
                 
-                //now lets get the profile image
-                $response = wp_remote_get('https://mybusiness.googleapis.com/v4/'.$locationName.'/media', array(
-                    'headers' => array(
-                        'Authorization' => 'Bearer '.wp_google_my_business_auto_publish_get_access_token(),
-                    ),
-                ));
+                // //now lets get the profile image
+                // $response = wp_remote_get('https://mybusiness.googleapis.com/v4/'.$locationName.'/media', array(
+                //     'headers' => array(
+                //         'Authorization' => 'Bearer '.wp_google_my_business_auto_publish_get_access_token(),
+                //     ),
+                // ));
                 
-                if(200 == wp_remote_retrieve_response_code( $response )) {
+                // if(200 == wp_remote_retrieve_response_code( $response )) {
 
-                    $jsondata = json_decode($response['body'],true); 
+                //     $jsondata = json_decode($response['body'],true); 
 
-                    if(array_key_exists('mediaItems',$jsondata)){
-                        $locationImages = $jsondata['mediaItems'];
+                //     if(array_key_exists('mediaItems',$jsondata)){
+                //         $locationImages = $jsondata['mediaItems'];
 
-                        // var_dump($locationImages);
+                //         // var_dump($locationImages);
                         
-                        //now cycle through all the images
-                        foreach($locationImages as $locationImage){
-                            if($locationImage['locationAssociation']['category'] == 'PROFILE'){
-                                $locationProfileImage = $locationImage['thumbnailUrl'];  
-                            }
+                //         //now cycle through all the images
+                //         foreach($locationImages as $locationImage){
+                //             if($locationImage['locationAssociation']['category'] == 'PROFILE'){
+                //                 $locationProfileImage = $locationImage['thumbnailUrl'];  
+                //             }
                             
-                        } //end foreach
+                //         } //end foreach
                         
-                        if(isset($locationProfileImage)){ 
-                            $locationImagesArray[$locationName] = $locationProfileImage;    
-                        }
-                    }
+                //         if(isset($locationProfileImage)){ 
+                //             $locationImagesArray[$locationName] = $locationProfileImage;    
+                //         }
+                //     }
                     
-                } //end if success
+                // } //end if success
                 
             } //end foreach location
             
