@@ -5,7 +5,7 @@
 * Requires at least: 4.0
 * Requires PHP: 5.2.4
 * Tested up to: 5.8.1
-* Stable tag: 2.22
+* Stable tag: 2.23
 * License: GPLv2 or later
 * License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,7 +42,7 @@ The plugin comes with an FAQ section accessible from the plugin settings page an
 
 = Announcing AutoSocial =
 
-WP Google My Business Auto Publish has now been put into maintenance mode which means we are only going to maintain the functionality and provide limited support. However we are now focusing our efforts on our new plugin AutoSocial which provides the same functionality as WP Google My Business Auto Publish but adds Facebook, LinkedIn, Twitter and Instagram, as well as many more cool features! [Learn more](https://northernbeacheswebsites.com.au/autosocial/)
+Please check out the pro version called AutoSocial which provides the same functionality as WP Google My Business Auto Publish but adds Facebook, LinkedIn, Twitter, Instagram and Pinterest. AutoSocial has many other cool features you will love as well! [Learn more](https://northernbeacheswebsites.com.au/autosocial/)
 
 == Installation ==
 
@@ -80,6 +80,9 @@ Frequently asked questions can be found under the help tab on the plugin setting
 
 
 == Changelog ==
+
+= 2.23 =
+* Updated messaging for AutoSocial - we now publish to Pinterest
 
 = 2.22 =
 * Testing to WordPress 5.8.1
@@ -183,6 +186,9 @@ Frequently asked questions can be found under the help tab on the plugin setting
 * Initial launch of the plugin
 
 == Upgrade Notice ==
+
+= 2.23 =
+* Updated messaging for AutoSocial - we now publish to Pinterest
 
 = 2.22 =
 * Testing to WordPress 5.8.1
