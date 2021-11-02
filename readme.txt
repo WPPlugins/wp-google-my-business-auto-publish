@@ -5,12 +5,12 @@
 * Requires at least: 4.0
 * Requires PHP: 5.2.4
 * Tested up to: 5.8.1
-* Stable tag: 2.23
+* Stable tag: 2.24
 * License: GPLv2 or later
 * License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
 
-WP Goolge My Business Auto Publish automatically publishes posts, custom posts and pages to your Goolge Business page or display Google My Business reviews via a shortcode.
+WP Google My Business Auto Publish automatically publishes posts, custom posts and pages to your Google Business page or display Google My Business reviews via a shortcode.
 
 == Description ==
 
@@ -18,7 +18,7 @@ WP Goolge My Business Auto Publish automatically publishes posts, custom posts a
 
 WP Google My Business Auto Publish lets you publish posts, custom posts and pages automatically from WordPress to your Google My Business page. Posts can be scheduled as well!
 
-Creating content on Google My Business is becoming an increasingly important SEO factor. But the problem is it can be a hassle creating new content and easy to forget. With WP Goolge My Business Auto Publish you can start getting more content on your, or your clients' business page on Google without having to do any additional operations.
+Creating content on Google My Business is becoming an increasingly important SEO factor. But the problem is it can be a hassle creating new content and easy to forget. With WP Google My Business Auto Publish you can start getting more content on your, or your clients' business page on Google without having to do any additional operations.
 
 The plugin is simple, lightweight and FULLY free. You can also setup a default share message (which includes time saving shortcodes) and an action type for all your posts which you can override on the individual post page as well. You can also filter items to be published based on categories selected on the plugin settings page. You can choose whether you want to share posts, custom posts and pages.
 
@@ -80,6 +80,9 @@ Frequently asked questions can be found under the help tab on the plugin setting
 
 
 == Changelog ==
+
+= 2.24 =
+* Fixed typo in plugin description
 
 = 2.23 =
 * Updated messaging for AutoSocial - we now publish to Pinterest
@@ -186,6 +189,9 @@ Frequently asked questions can be found under the help tab on the plugin setting
 * Initial launch of the plugin
 
 == Upgrade Notice ==
+
+= 2.24 =
+* Fixed typo in plugin description
 
 = 2.23 =
 * Updated messaging for AutoSocial - we now publish to Pinterest
