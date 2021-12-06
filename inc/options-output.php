@@ -662,7 +662,6 @@ function wp_google_my_business_auto_publish_location_selection_render() {
         $settingToArray = array();    
     }
     
-    
     if($getLocations !== "ERROR"){
         
         $html = '<tr class="google_business_settings_row" valign="top"><td scope="row" colspan="2"><div class="inside">';
@@ -690,7 +689,7 @@ function wp_google_my_business_auto_publish_location_selection_render() {
                 }
 
 
-                if(array_key_exists('addressLines',$location['address'])){
+                if(array_key_exists('address',$location) && array_key_exists('addressLines',$location['address'])){
                     $locationAddressLines = $location['address']['addressLines'];
                 
                     $locationStreet = '';
