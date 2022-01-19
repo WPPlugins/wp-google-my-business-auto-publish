@@ -460,6 +460,7 @@ span.ui-accordion-header-icon.ui-icon.ui-icon-triangle-1-s {
 .location-information {
     display: inline-block;
     vertical-align: middle;
+    width: calc(100% - 30px);
 }
 
 .location-information span {

@@ -649,7 +649,7 @@ function wp_google_my_business_auto_publish_location_selection_render() {
 
     
     $getLocations = wp_google_my_business_auto_publish_get_locations();
-    $getLocationImages = wp_google_my_business_auto_publish_get_location_images();
+    // $getLocationImages = wp_google_my_business_auto_publish_get_location_images();
     
     
     //get existing settings
@@ -673,11 +673,11 @@ function wp_google_my_business_auto_publish_location_selection_render() {
         foreach($getLocations as $location){
             
             //lets check if the api is enabled
-            if(isset($location['locationState']['isLocalPostApiDisabled']) && $location['locationState']['isLocalPostApiDisabled'] == true){
-                //do nothing
-            } else {
+            // if(isset($location['locationState']['isLocalPostApiDisabled']) && $location['locationState']['isLocalPostApiDisabled'] == true){
+            //     //do nothing
+            // } else {
                 $locationId = $location['name'];
-                $locationName = $location['locationName'];
+                $locationName = $location['title'];
                 
                 //check if list item is in setting
                 if(in_array($locationId, $settingToArray)){
@@ -689,17 +689,24 @@ function wp_google_my_business_auto_publish_location_selection_render() {
                 }
 
 
-                if(array_key_exists('address',$location) && array_key_exists('addressLines',$location['address'])){
-                    $locationAddressLines = $location['address']['addressLines'];
+                // if( array_key_exists('storefrontAddress',$location) ){
+                //     $locationAddressLines = $location['storefrontAddress']['addressLines'];
                 
-                    $locationStreet = '';
-                    foreach($locationAddressLines as $addressLine){
-                        $locationStreet .= $addressLine.', ';    
-                    }
+                //     $locationStreet = '';
+                //     foreach($locationAddressLines as $addressLine){
+                //         $locationStreet .= $addressLine.', ';    
+                //     }
                         
-                    $locationAddress = $locationStreet.$location['address']['locality'].', '.$location['address']['administrativeArea'].', '.$location['address']['postalCode'].', '.$location['address']['regionCode'];
+                //     $locationAddress = $locationStreet.$location['storefrontAddress']['locality'].', '.$location['storefrontAddress']['administrativeArea'].', '.$location['storefrontAddress']['postalCode'].', '.$location['storefrontAddress']['regionCode'];
+                // } else {
+                //     $locationAddress = '';
+                // }
+
+
+                if( array_key_exists('profile',$location) ){
+                    $description = $location['profile']['description'];
                 } else {
-                    $locationAddress = '';
+                    $description = '';
                 }
   
                 
@@ -708,12 +715,12 @@ function wp_google_my_business_auto_publish_location_selection_render() {
                     //image 
                     //only do image if image exists
 
-                    if(is_array($getLocationImages)){
-                        if(array_key_exists($locationId,$getLocationImages)){
-                            $locationImage = $getLocationImages[$locationId];
-                            $html .= '<img src="'.$locationImage.'" class="location-image" height="42" width="42">';
-                        }
-                    }
+                    // if(is_array($getLocationImages)){
+                    //     if(array_key_exists($locationId,$getLocationImages)){
+                    //         $locationImage = $getLocationImages[$locationId];
+                    //         $html .= '<img src="'.$locationImage.'" class="location-image" height="42" width="42">';
+                    //     }
+                    // }
 
                     //location information
                     $html .= '<div class="location-information">';
@@ -722,8 +729,11 @@ function wp_google_my_business_auto_publish_location_selection_render() {
                         $html .= '<span class="location-name">'.$locationName.'</span>';
 
                         //address
-                        $html .= '<span class="location-address">'.$locationAddress.'</span>';
-                
+                        // $html .= '<span class="location-address">'.$locationAddress.'</span>';
+
+                        //description
+                        $html .= '<span class="location-address">'.$description.'</span>';
+
                     $html .= '</div>';
                 
                     //render appropriate icon
@@ -731,7 +741,7 @@ function wp_google_my_business_auto_publish_location_selection_render() {
                     
                 
                 $html .= '</li>';
-            }
+            // }
             
         }  
         

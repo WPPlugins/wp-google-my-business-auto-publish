@@ -4,7 +4,7 @@
 *		Plugin Name: WP Google My Business Auto Publish
 *		Plugin URI: https://www.northernbeacheswebsites.com.au
 *		Description: Publish your latest posts to Google My Business automatically. 
-*		Version: 2.25
+*		Version: 3.0
 *		Author: Martin Gibson
 *		Text Domain: wp-google-my-business-auto-publish   
 *		Support: https://www.northernbeacheswebsites.com.au/contact
@@ -193,7 +193,7 @@ function wp_google_my_business_auto_publish_tab_content($tabName) {
                             $locations = get_transient('wp_google_my_business_auto_publish_locations');
 
                             foreach($locations as $location){
-                                echo '<strong>'.$location['locationName'].'</strong> '.json_encode($location['locationState']).'</br>';
+                                echo '<strong>'.$location['title'].'</strong> '.json_encode($location['locationState']).'</br>';
                             }
 
                             // var_dump(get_transient('wp_google_my_business_auto_publish_locations'));
@@ -1712,8 +1712,11 @@ function wp_google_my_business_auto_publish_get_accounts() {
 
     } else {
         
+        $url = 'https://mybusinessaccountmanagement.googleapis.com/v1/accounts?pageSize=100';
+        // $old_url = 'https://mybusiness.googleapis.com/v4/accounts';
+
         //there's no transient so do the api call
-        $response = wp_remote_get( 'https://mybusiness.googleapis.com/v4/accounts', array(
+        $response = wp_remote_get( $url, array(
             'headers' => array(
                 'Authorization' => 'Bearer '.wp_google_my_business_auto_publish_get_access_token(),
             ),
@@ -1762,7 +1765,10 @@ function wp_google_my_business_auto_publish_get_locations() {
         $pluginSettings = get_option('wp_google_my_business_auto_publish_settings');
         $accountName = $pluginSettings['wp_google_my_business_auto_publish_account_selection'];
         
-        $response = wp_remote_get( 'https://mybusiness.googleapis.com/v4/'.$accountName.'/locations', array(
+        $url = 'https://mybusinessbusinessinformation.googleapis.com/v1/'.$accountName.'/locations?readMask=storeCode,regularHours,name,languageCode,title,phoneNumbers,categories,storefrontAddress,websiteUri,regularHours,specialHours,serviceArea,labels,adWordsLocationExtensions,latlng,openInfo,metadata,profile,relationshipData,moreHours&pageSize=100'; //for some reason storefrontaddress doesn't work! Whish is what we need
+        // $old_url = 'https://mybusiness.googleapis.com/v4/'.$accountName.'/locations';
+
+        $response = wp_remote_get( $url, array(
             'headers' => array(
                 'Authorization' => 'Bearer '.wp_google_my_business_auto_publish_get_access_token(),
             ),
@@ -1802,7 +1808,7 @@ function wp_google_my_business_auto_publish_get_specific_location() {
         //turn locations data into retrievable data via an associative array
         $locationData = array();
         foreach($getLocations as $getLocation){
-            $locationData[$getLocation['name']] = $getLocation['locationName'];    
+            $locationData[$getLocation['name']] = $getLocation['title'];    
         }
         
         return $locationData;
