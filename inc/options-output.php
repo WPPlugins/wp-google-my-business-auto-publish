@@ -189,52 +189,58 @@ function wp_google_my_business_auto_publish_settings_connect_callback(){
 
 function wp_google_my_business_auto_publish_account_select_callback(){
     
-    $pluginSettings = get_option('wp_google_my_business_auto_publish_auth_settings');
-    $accessToken = $pluginSettings['access_token'];
+    if( get_option('wp_google_my_business_auto_publish_auth_settings') ){
+
+        $pluginSettings = get_option('wp_google_my_business_auto_publish_auth_settings');
+        $accessToken = $pluginSettings['access_token'];
     
-    if(!isset($accessToken)){
-    
-    ?>
-    <tr class="google_business_settings_row" valign="top">
-        <td scope="row" colspan="2">
-            <div class="inside">
-                
-                
-                <div style="font-weight: 600;" class="notice notice-info inline">
-                    <p><?php _e( 'If you just authenticated for the first time you may not see your accounts here, if so please refresh the page and they should appear.', 'wp-google-my-business-auto-publish' ); ?></p>
-                </div>
-            </div>
-        </td>
-    </tr>
-    <?php
+        if(!isset($accessToken)){
         
+        ?>
+        <tr class="google_business_settings_row" valign="top">
+            <td scope="row" colspan="2">
+                <div class="inside">
+                    
+                    
+                    <div style="font-weight: 600;" class="notice notice-info inline">
+                        <p><?php _e( 'If you just authenticated for the first time you may not see your accounts here, if so please refresh the page and they should appear.', 'wp-google-my-business-auto-publish' ); ?></p>
+                    </div>
+                </div>
+            </td>
+        </tr>
+        <?php
+            
+        }
     }
     
 }
 
 function wp_google_my_business_auto_publish_location_select_callback(){
     
-    $pluginSettings = get_option('wp_google_my_business_auto_publish_settings');
-    $accountName = $pluginSettings['wp_google_my_business_auto_publish_account_selection'];
-    
-    if(!isset($accountName)){
-    
-    ?>
-    <tr class="google_business_settings_row" valign="top">
-        <td scope="row" colspan="2">
-            <div class="inside">
-                
-                
-                <div style="font-weight: 600;" class="notice notice-info inline">
-                    <p><?php _e( 'Please make sure you select an account first.', 'wp-google-my-business-auto-publish' ); ?></p>
-                </div>
-            </div>
-        </td>
-    </tr>
-    <?php
+    if( get_option('wp_google_my_business_auto_publish_settings') ){
+
+        $pluginSettings = get_option('wp_google_my_business_auto_publish_settings');
+        $accountName = $pluginSettings['wp_google_my_business_auto_publish_account_selection'];
         
+        if(!isset($accountName)){
+        
+        ?>
+        <tr class="google_business_settings_row" valign="top">
+            <td scope="row" colspan="2">
+                <div class="inside">
+                    
+                    
+                    <div style="font-weight: 600;" class="notice notice-info inline">
+                        <p><?php _e( 'Please make sure you select an account first.', 'wp-google-my-business-auto-publish' ); ?></p>
+                    </div>
+                </div>
+            </td>
+        </tr>
+        <?php
+            
+        }
     }
-    
+        
 }
 
 
@@ -312,6 +318,8 @@ function wp_google_my_business_auto_publish_review_options_callback(){
                 $options = get_option('wp_google_my_business_auto_publish_settings');
                 $enabledLocations = $options['wp_google_my_business_auto_publish_location_selection'];
                 $locationNames = wp_google_my_business_auto_publish_get_specific_location();
+
+                var_dump($locationNames);
                 
                 $html .= '<tr>';
 
@@ -321,6 +329,8 @@ function wp_google_my_business_auto_publish_review_options_callback(){
 
                 $html .= '<td class="options">';
                 
+                // var_dump($enabledLocations);
+
                 if(isset($enabledLocations)){
                     $locationValues = array();
                     $enabledLocationsAsArray = explode(",",$enabledLocations);
@@ -652,105 +662,116 @@ function wp_google_my_business_auto_publish_location_selection_render() {
     // $getLocationImages = wp_google_my_business_auto_publish_get_location_images();
     
     
-    //get existing settings
-    $pluginSettings = get_option('wp_google_my_business_auto_publish_settings');
-    $existingSetting = $pluginSettings['wp_google_my_business_auto_publish_location_selection'];
-    
-    if(isset($existingSetting)){
-        $settingToArray = explode(",",$existingSetting);     
-    } else {
-        $settingToArray = array();    
-    }
-    
-    if($getLocations !== "ERROR"){
+    if( get_option('wp_google_my_business_auto_publish_settings') ){
+        //get existing settings
+        $pluginSettings = get_option('wp_google_my_business_auto_publish_settings');
+        $existingSetting = $pluginSettings['wp_google_my_business_auto_publish_location_selection'];
+        $existing_account = $pluginSettings['wp_google_my_business_auto_publish_account_selection'];
+
         
-        $html = '<tr class="google_business_settings_row" valign="top"><td scope="row" colspan="2"><div class="inside">';
+
+        if(isset($existingSetting)){
+            $settingToArray = explode(",",$existingSetting);     
+        } else {
+            $settingToArray = array();    
+        }
         
-        $html .= '<h3 style="margin-bottom: 20px;">'.__('Select the locations you want to use with the plugin', 'wp-google_business-auto_publish' ).'</h3>';
-        
-        $html .= '<ul class="google-locations">';
-        
-        foreach($getLocations as $location){
+        if($getLocations !== "ERROR"){
             
-            //lets check if the api is enabled
-            // if(isset($location['locationState']['isLocalPostApiDisabled']) && $location['locationState']['isLocalPostApiDisabled'] == true){
-            //     //do nothing
-            // } else {
-                $locationId = $location['name'];
-                $locationName = $location['title'];
+            $html = '<tr class="google_business_settings_row" valign="top"><td scope="row" colspan="2"><div class="inside">';
+            
+            $html .= '<h3 style="margin-bottom: 20px;">'.__('Select the locations you want to use with the plugin', 'wp-google_business-auto_publish' ).'</h3>';
+            
+            $html .= '<ul class="google-locations">';
+            
+            foreach($getLocations as $location){
                 
-                //check if list item is in setting
-                if(in_array($locationId, $settingToArray)){
-                    $listClass = 'selected';
-                    $iconClass = 'fa-check-circle-o';
-                } else {
-                    $listClass = ''; 
-                    $iconClass = 'fa-times-circle-o';
-                }
-
-
-                // if( array_key_exists('storefrontAddress',$location) ){
-                //     $locationAddressLines = $location['storefrontAddress']['addressLines'];
-                
-                //     $locationStreet = '';
-                //     foreach($locationAddressLines as $addressLine){
-                //         $locationStreet .= $addressLine.', ';    
-                //     }
-                        
-                //     $locationAddress = $locationStreet.$location['storefrontAddress']['locality'].', '.$location['storefrontAddress']['administrativeArea'].', '.$location['storefrontAddress']['postalCode'].', '.$location['storefrontAddress']['regionCode'];
+                //lets check if the api is enabled
+                // if(isset($location['locationState']['isLocalPostApiDisabled']) && $location['locationState']['isLocalPostApiDisabled'] == true){
+                //     //do nothing
                 // } else {
-                //     $locationAddress = '';
-                // }
+
+                    //we need to add the account to this as well
+
+                    $locationId = $existing_account.'/'.$location['name']; 
+                    $locationName = $location['title'];
+                    
+                    // var_dump($locationId);
+
+                    //check if list item is in setting
+                    if(in_array($locationId, $settingToArray)){
+                        $listClass = 'selected';
+                        $iconClass = 'fa-check-circle-o';
+                    } else {
+                        $listClass = ''; 
+                        $iconClass = 'fa-times-circle-o';
+                    }
 
 
-                if( array_key_exists('profile',$location) ){
-                    $description = $location['profile']['description'];
-                } else {
-                    $description = '';
-                }
-  
-                
-                $html .= '<li class="location-list-item '.$listClass.'" data="'.$locationId.'">';
-                
-                    //image 
-                    //only do image if image exists
-
-                    // if(is_array($getLocationImages)){
-                    //     if(array_key_exists($locationId,$getLocationImages)){
-                    //         $locationImage = $getLocationImages[$locationId];
-                    //         $html .= '<img src="'.$locationImage.'" class="location-image" height="42" width="42">';
+                    // if( array_key_exists('storefrontAddress',$location) ){
+                    //     $locationAddressLines = $location['storefrontAddress']['addressLines'];
+                    
+                    //     $locationStreet = '';
+                    //     foreach($locationAddressLines as $addressLine){
+                    //         $locationStreet .= $addressLine.', ';    
                     //     }
+                            
+                    //     $locationAddress = $locationStreet.$location['storefrontAddress']['locality'].', '.$location['storefrontAddress']['administrativeArea'].', '.$location['storefrontAddress']['postalCode'].', '.$location['storefrontAddress']['regionCode'];
+                    // } else {
+                    //     $locationAddress = '';
                     // }
 
-                    //location information
-                    $html .= '<div class="location-information">';
+
+                    if( array_key_exists('profile',$location) ){
+                        $description = $location['profile']['description'];
+                    } else {
+                        $description = '';
+                    }
+    
                     
-                        //name
-                        $html .= '<span class="location-name">'.$locationName.'</span>';
-
-                        //address
-                        // $html .= '<span class="location-address">'.$locationAddress.'</span>';
-
-                        //description
-                        $html .= '<span class="location-address">'.$description.'</span>';
-
-                    $html .= '</div>';
-                
-                    //render appropriate icon
-                    $html .= '<i class="location-selected-icon fa '.$iconClass.'" aria-hidden="true"></i>';
+                    $html .= '<li class="location-list-item '.$listClass.'" data="'.$locationId.'">';
                     
+                        //image 
+                        //only do image if image exists
+
+                        // if(is_array($getLocationImages)){
+                        //     if(array_key_exists($locationId,$getLocationImages)){
+                        //         $locationImage = $getLocationImages[$locationId];
+                        //         $html .= '<img src="'.$locationImage.'" class="location-image" height="42" width="42">';
+                        //     }
+                        // }
+
+                        //location information
+                        $html .= '<div class="location-information">';
+                        
+                            //name
+                            $html .= '<span class="location-name">'.$locationName.'</span>';
+
+                            //address
+                            // $html .= '<span class="location-address">'.$locationAddress.'</span>';
+
+                            //description
+                            $html .= '<span class="location-address">'.$description.'</span>';
+
+                        $html .= '</div>';
+                    
+                        //render appropriate icon
+                        $html .= '<i class="location-selected-icon fa '.$iconClass.'" aria-hidden="true"></i>';
+                        
+                    
+                    $html .= '</li>';
+                // }
                 
-                $html .= '</li>';
-            // }
+            }  
             
-        }  
-        
-        $html .= '</ul>';
-        $html .= '</div></td></tr>';
-        
-        echo $html;
-        
-    }    
+            $html .= '</ul>';
+            $html .= '</div></td></tr>';
+            
+            echo $html;
+            
+        }    
+
+    }
     
     wp_google_my_business_auto_publish_settings_code_generator('wp_google_my_business_auto_publish_location_selection','Select Location(s)','','text','','','','hidden-row');  
     

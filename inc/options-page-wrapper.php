@@ -26,54 +26,66 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
         <?php
         
         //get options
-        $options = get_option( 'wp_google_my_business_auto_publish_settings' );
-        
-        if( !isset($options['wp_google_my_business_auto_publish_dismiss_welcome_message']) || $options['wp_google_my_business_auto_publish_dismiss_welcome_message'] != wp_google_my_business_auto_publish_get_version() ){
- 
+        if( get_option( 'wp_google_my_business_auto_publish_settings' ) ){
+            $options = get_option( 'wp_google_my_business_auto_publish_settings' );
+            
+            if( !isset($options['wp_google_my_business_auto_publish_dismiss_welcome_message']) || $options['wp_google_my_business_auto_publish_dismiss_welcome_message'] != wp_google_my_business_auto_publish_get_version() ){
+    
             
         ?>
         
-        <div id="google-my-business-message" data-version="<?php echo wp_google_my_business_auto_publish_get_version(); ?>" data-dismissible="disable-done-notice-forever" class="notice notice-warning is-dismissible">
-        <p><h3>A Message from the Developer</h3><p>Hi there! Thanks for using my plugin, if you like it please rate the plugin <a href="https://wordpress.org/support/plugin/wp-google-my-business-auto-publish/reviews/?rate=5#new-post" target="_blank"><i class="fa fa-star" aria-hidden="true"></i><i class="fa fa-star" aria-hidden="true"></i><i class="fa fa-star" aria-hidden="true"></i><i class="fa fa-star" aria-hidden="true"></i><i class="fa fa-star" aria-hidden="true"></i></a>'s. If the plugin doesn't work please visit the <a class="open-tab" href="#googleBusinessHelpPage">Help tab</a>.</p>
-              
+            <div id="google-my-business-message" data-version="<?php echo wp_google_my_business_auto_publish_get_version(); ?>" data-dismissible="disable-done-notice-forever" class="notice notice-warning is-dismissible">
             
-        </div>
+                <p><h3>A Message from the Developer</h3><p>Hi there! Thanks for using my plugin, if you like it please rate the plugin <a href="https://wordpress.org/support/plugin/wp-google-my-business-auto-publish/reviews/?rate=5#new-post" target="_blank"><i class="fa fa-star" aria-hidden="true"></i><i class="fa fa-star" aria-hidden="true"></i><i class="fa fa-star" aria-hidden="true"></i><i class="fa fa-star" aria-hidden="true"></i><i class="fa fa-star" aria-hidden="true"></i></a>'s. If the plugin doesn't work please visit the <a class="open-tab" href="#googleBusinessHelpPage">Help tab</a>.</p>
+                
+                
+            </div>
         
-        <?php } ?>
+        <?php 
+        
+                } 
+            }
+        
+        ?>
         
         <!--notice message-->
         <?php 
   
         $accessToken = wp_google_my_business_auto_publish_get_access_token();
         
-        
-        $pluginSettings = get_option('wp_google_my_business_auto_publish_settings');
-        $locationSelection = $pluginSettings['wp_google_my_business_auto_publish_location_selection'];
-        $accountSelection = $pluginSettings['wp_google_my_business_auto_publish_account_selection'];
-        
+        if( get_option('wp_google_my_business_auto_publish_settings') ){
+
+            $pluginSettings = get_option('wp_google_my_business_auto_publish_settings');
+            $locationSelection = $pluginSettings['wp_google_my_business_auto_publish_location_selection'];
+            $accountSelection = $pluginSettings['wp_google_my_business_auto_publish_account_selection'];
             
-        if(strlen($locationSelection) > 0 && strlen($accountSelection) > 0 && $accessToken !== 'ERROR'){
+                
+            if(strlen($locationSelection) > 0 && strlen($accountSelection) > 0 && $accessToken !== 'ERROR'){
         
         ?>
         
         
-        <div data-dismissible="disable-done-notice-forever" class="notice notice-success is-dismissible">
-        <p><h3><?php  _e('Current Authentication Status', 'wp-google-my-business-auto-publish' ); ?></h3><p><?php  _e('You are currently authenticated and you have selected an account and location to share to.', 'wp-google-my-business-auto-publish' ); ?></p>       
-        </div>
+            <div data-dismissible="disable-done-notice-forever" class="notice notice-success is-dismissible">
+            <p><h3><?php  _e('Current Authentication Status', 'wp-google-my-business-auto-publish' ); ?></h3><p><?php  _e('You are currently authenticated and you have selected an account and location to share to.', 'wp-google-my-business-auto-publish' ); ?></p>       
+            </div>
+            
+            <?php } elseif(( strlen($locationSelection) < 1 || strlen($accountSelection) < 1) && $accessToken !== 'ERROR') { ?>  
+            
+            <div data-dismissible="disable-done-notice-forever" class="notice notice-warning is-dismissible">
+            <p><h3><?php  _e('Current Authentication Status', 'wp-google-my-business-auto-publish' ); ?></h3><p><?php  _e('You are currently authenticated but you have not selected both an <a class="open-tab" href="#googleAccountSelect">Account Select</a> and/or <a class="open-tab" href="#googleLocationSelect">Location Select</a> yet.', 'wp-google-my-business-auto-publish' ); ?></p>       
+            </div>
+            
+            <?php } else { ?>  
+            
+            <div data-dismissible="disable-done-notice-forever" class="notice notice-error is-dismissible">
+            <p><h3><?php  _e('Current Authentication Status', 'wp-google-my-business-auto-publish' ); ?></h3><p><?php  _e('You are not currently authenticated please go to the <a class="open-tab" href="#googleConnect">Connect</a> tab.', 'wp-google-my-business-auto-publish' ); ?></p>       
+            </div>
         
-        <?php } elseif(( strlen($locationSelection) < 1 || strlen($accountSelection) < 1) && $accessToken !== 'ERROR') { ?>  
-        
-        <div data-dismissible="disable-done-notice-forever" class="notice notice-warning is-dismissible">
-        <p><h3><?php  _e('Current Authentication Status', 'wp-google-my-business-auto-publish' ); ?></h3><p><?php  _e('You are currently authenticated but you have not selected both an <a class="open-tab" href="#googleAccountSelect">Account Select</a> and/or <a class="open-tab" href="#googleLocationSelect">Location Select</a> yet.', 'wp-google-my-business-auto-publish' ); ?></p>       
-        </div>
-        
-        <?php } else { ?>  
-        
-        <div data-dismissible="disable-done-notice-forever" class="notice notice-error is-dismissible">
-        <p><h3><?php  _e('Current Authentication Status', 'wp-google-my-business-auto-publish' ); ?></h3><p><?php  _e('You are not currently authenticated please go to the <a class="open-tab" href="#googleConnect">Connect</a> tab.', 'wp-google-my-business-auto-publish' ); ?></p>       
-        </div>
-        
-        <?php } ?> 
+        <?php 
+                }
+            } 
+            
+        ?> 
 
 
         <!--start form-->

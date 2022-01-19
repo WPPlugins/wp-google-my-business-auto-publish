@@ -4,7 +4,7 @@
 *		Plugin Name: WP Google My Business Auto Publish
 *		Plugin URI: https://www.northernbeacheswebsites.com.au
 *		Description: Publish your latest posts to Google My Business automatically. 
-*		Version: 3.0
+*		Version: 3.1
 *		Author: Martin Gibson
 *		Text Domain: wp-google-my-business-auto-publish   
 *		Support: https://www.northernbeacheswebsites.com.au/contact
@@ -931,55 +931,59 @@ function wp_google_my_business_auto_publish_get_access_token() {
             
             //the transient doesn't exist therefore do api call
 
-            $pluginSettings = get_option('wp_google_my_business_auto_publish_auth_settings');
+            if( get_option('wp_google_my_business_auto_publish_auth_settings') ){
 
-            //current refresh token
-            $currentRefreshToken = $pluginSettings['refresh_token'];
+                $pluginSettings = get_option('wp_google_my_business_auto_publish_auth_settings');
 
-
-            //do response
-            $response = wp_remote_post( 'https://www.googleapis.com/oauth2/v4/token?refresh_token='.$currentRefreshToken.'&client_id=979275334189-mqphf6kpvpji9km7i6pm0sq5ddvfoa60.apps.googleusercontent.com&client_secret=hENqfr4whG7qs5QxSSzOa9_s&grant_type=refresh_token' );
-
-            if ( ! is_wp_error( $response ) ) {
-                // The request went through successfully, check the response code against
-                // what we're expecting
-                if ( 200 == wp_remote_retrieve_response_code( $response ) ) {
-
- 
-                    //get new acess token and refresh token
-                         
-                    $jsondata = json_decode(preg_replace('/("\w+"):(\d+(\.\d+)?)/', '\\1:"\\2"', $response['body']), true); 
-
-                    $newAccessToken = sanitize_text_field($jsondata['access_token']);
-                    //$newRefreshToken = $jsondata['refresh_token'];
-
-                    //now we need to update the settings
-                    //set the new values from the existing array
-                    $pluginSettings['access_token'] = $newAccessToken;
-                    //$pluginSettings['refresh_token'] = $newRefreshToken;
-
-                    //update the option
-                    update_option('wp_google_my_business_auto_publish_auth_settings', $pluginSettings);
-                    
-                    //set the transient
-                    //we will make this transient expire just before 60 minutes
-                    set_transient( 'wp_google_my_business_auto_publish_auth_settings',$newAccessToken,MINUTE_IN_SECONDS*45);
-                    
-                    //return the array
-                    return $newAccessToken;
+                //current refresh token
+                $currentRefreshToken = $pluginSettings['refresh_token'];
 
 
+                //do response
+                $response = wp_remote_post( 'https://www.googleapis.com/oauth2/v4/token?refresh_token='.$currentRefreshToken.'&client_id=979275334189-mqphf6kpvpji9km7i6pm0sq5ddvfoa60.apps.googleusercontent.com&client_secret=hENqfr4whG7qs5QxSSzOa9_s&grant_type=refresh_token' );
+
+                if ( ! is_wp_error( $response ) ) {
+                    // The request went through successfully, check the response code against
+                    // what we're expecting
+                    if ( 200 == wp_remote_retrieve_response_code( $response ) ) {
+
+    
+                        //get new acess token and refresh token
+                            
+                        $jsondata = json_decode(preg_replace('/("\w+"):(\d+(\.\d+)?)/', '\\1:"\\2"', $response['body']), true); 
+
+                        $newAccessToken = sanitize_text_field($jsondata['access_token']);
+                        //$newRefreshToken = $jsondata['refresh_token'];
+
+                        //now we need to update the settings
+                        //set the new values from the existing array
+                        $pluginSettings['access_token'] = $newAccessToken;
+                        //$pluginSettings['refresh_token'] = $newRefreshToken;
+
+                        //update the option
+                        update_option('wp_google_my_business_auto_publish_auth_settings', $pluginSettings);
+                        
+                        //set the transient
+                        //we will make this transient expire just before 60 minutes
+                        set_transient( 'wp_google_my_business_auto_publish_auth_settings',$newAccessToken,MINUTE_IN_SECONDS*45);
+                        
+                        //return the array
+                        return $newAccessToken;
+
+
+                    } else {
+                        
+                        //we can put some diagnostic info here if we wanted to
+                        return 'ERROR';
+                        
+                    }
                 } else {
-                    
-                    //we can put some diagnostic info here if we wanted to
                     return 'ERROR';
+                    //we can put some diagnostic info here if we wanted to
                     
-                }
-            } else {
-                return 'ERROR';
-                //we can put some diagnostic info here if we wanted to
-                
-            } 
+                } 
+
+            }
      
     }
     
@@ -1398,10 +1402,16 @@ function wp_google_my_business_auto_publish_page_column_required(){
     
     //get options
     $options = get_option( 'wp_google_my_business_auto_publish_settings' );
-    $explodedPostTypes = explode(",",$options['wp_google_my_business_auto_publish_dont_share_types']);
-    $explodedPostTypes = array_map('strtolower', $explodedPostTypes);
-    if(in_array("page",$explodedPostTypes)){
-        return true;    
+
+    if(get_option( 'wp_google_my_business_auto_publish_settings' )){
+
+        $explodedPostTypes = explode(",",$options['wp_google_my_business_auto_publish_dont_share_types']);
+        $explodedPostTypes = array_map('strtolower', $explodedPostTypes);
+        if(in_array("page",$explodedPostTypes)){
+            return true;    
+        } else {
+            return false;
+        }
     } else {
         return false;
     }
@@ -1761,34 +1771,37 @@ function wp_google_my_business_auto_publish_get_locations() {
 
     } else {
         
-        //there's no transient so do the api call
-        $pluginSettings = get_option('wp_google_my_business_auto_publish_settings');
-        $accountName = $pluginSettings['wp_google_my_business_auto_publish_account_selection'];
-        
-        $url = 'https://mybusinessbusinessinformation.googleapis.com/v1/'.$accountName.'/locations?readMask=storeCode,regularHours,name,languageCode,title,phoneNumbers,categories,storefrontAddress,websiteUri,regularHours,specialHours,serviceArea,labels,adWordsLocationExtensions,latlng,openInfo,metadata,profile,relationshipData,moreHours&pageSize=100'; //for some reason storefrontaddress doesn't work! Whish is what we need
-        // $old_url = 'https://mybusiness.googleapis.com/v4/'.$accountName.'/locations';
+        if( get_option('wp_google_my_business_auto_publish_settings') ){
 
-        $response = wp_remote_get( $url, array(
-            'headers' => array(
-                'Authorization' => 'Bearer '.wp_google_my_business_auto_publish_get_access_token(),
-            ),
-        ));
-        
- 
-        if(200 == wp_remote_retrieve_response_code( $response )) {
-
-            $jsondata = json_decode($response['body'],true); 
-
-            $locations = $jsondata['locations'];
-
-            set_transient($transientName,$locations,DAY_IN_SECONDS*7);
+            //there's no transient so do the api call
+            $pluginSettings = get_option('wp_google_my_business_auto_publish_settings');
+            $accountName = $pluginSettings['wp_google_my_business_auto_publish_account_selection'];
             
-            return $locations;
+            $url = 'https://mybusinessbusinessinformation.googleapis.com/v1/'.$accountName.'/locations?readMask=storeCode,regularHours,name,languageCode,title,phoneNumbers,categories,storefrontAddress,websiteUri,regularHours,specialHours,serviceArea,labels,adWordsLocationExtensions,latlng,openInfo,metadata,profile,relationshipData,moreHours&pageSize=100'; //for some reason storefrontaddress doesn't work! Whish is what we need
+            // $old_url = 'https://mybusiness.googleapis.com/v4/'.$accountName.'/locations';
 
-        } else {
+            $response = wp_remote_get( $url, array(
+                'headers' => array(
+                    'Authorization' => 'Bearer '.wp_google_my_business_auto_publish_get_access_token(),
+                ),
+            ));
             
-            return 'ERROR';
-            
+    
+            if(200 == wp_remote_retrieve_response_code( $response )) {
+
+                $jsondata = json_decode($response['body'],true); 
+
+                $locations = $jsondata['locations'];
+
+                set_transient($transientName,$locations,DAY_IN_SECONDS*7);
+                
+                return $locations;
+
+            } else {
+                
+                return 'ERROR';
+                
+            }
         }
         
     }
@@ -1804,11 +1817,19 @@ function wp_google_my_business_auto_publish_get_specific_location() {
     
     $getLocations = wp_google_my_business_auto_publish_get_locations();
 
+    $pluginSettings = get_option('wp_google_my_business_auto_publish_settings');
+    $accountName = $pluginSettings['wp_google_my_business_auto_publish_account_selection'];
+
+    // var_dump($accountName);
+
     if($getLocations !== 'ERROR'){
         //turn locations data into retrievable data via an associative array
         $locationData = array();
         foreach($getLocations as $getLocation){
-            $locationData[$getLocation['name']] = $getLocation['title'];    
+
+            $full_location_id = $accountName.'/'.$getLocation['name'];
+
+            $locationData[$full_location_id] = $getLocation['title'];    
         }
         
         return $locationData;

@@ -5,7 +5,7 @@
 * Requires at least: 4.0
 * Requires PHP: 5.2.4
 * Tested up to: 5.8.3
-* Stable tag: 3.0
+* Stable tag: 3.1
 * License: GPLv2 or later
 * License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,9 @@ Frequently asked questions can be found under the help tab on the plugin setting
 
 
 == Changelog ==
+
+= 3.1 =
+* Important bug fixes relating to version 3
 
 = 3.0 =
 * Support for Google My Business API upcoming changes
@@ -195,6 +198,9 @@ Frequently asked questions can be found under the help tab on the plugin setting
 * Initial launch of the plugin
 
 == Upgrade Notice ==
+
+= 3.1 =
+* Important bug fixes relating to version 3
 
 = 3.0 =
 * Support for Google My Business API upcoming changes
