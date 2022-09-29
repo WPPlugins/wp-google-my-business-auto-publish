@@ -4,8 +4,8 @@
 * Tags: google my business, google my business auto publish, google business, auto publish, autopublish, google business auto publish, social media auto publish, social network auto publish
 * Requires at least: 4.0
 * Requires PHP: 5.2.4
-* Tested up to: 5.8.3
-* Stable tag: 3.1
+* Tested up to: 6.0.2
+* Stable tag: 3.2
 * License: GPLv2 or later
 * License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,9 @@ Frequently asked questions can be found under the help tab on the plugin setting
 
 
 == Changelog ==
+
+= 3.2 =
+* Compatibility Update
 
 = 3.1 =
 * Important bug fixes relating to version 3
@@ -198,6 +201,9 @@ Frequently asked questions can be found under the help tab on the plugin setting
 * Initial launch of the plugin
 
 == Upgrade Notice ==
+
+= 3.2 =
+* Compatibility Update
 
 = 3.1 =
 * Important bug fixes relating to version 3

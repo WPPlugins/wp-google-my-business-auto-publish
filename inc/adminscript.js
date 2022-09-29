@@ -1,14 +1,14 @@
 jQuery(document).ready(function ($) {
     
     function readmoreActivation(){
-        $('.post-content').readmore({
-                moreLink: '<a style="padding: 6px 12px;" href="#"><span class="read-more-blur"></span>Read More</a>', // (raw HTML)
-                lessLink: '<a style="padding: 6px 12px;" href="#">Read Less</a>', // (raw HTML)
-//                sectionCSS: 'display: block; width: 100%;', // (sets the styling of the blocks)
-                heightMargin: 16, // (in pixels, avoids collapsing blocks that are only slightly larger than maxHeight)
-                collapsedHeight: 80
+//         $('.post-content').readmore({
+//                 moreLink: '<a style="padding: 6px 12px;" href="#"><span class="read-more-blur"></span>Read More</a>', // (raw HTML)
+//                 lessLink: '<a style="padding: 6px 12px;" href="#">Read Less</a>', // (raw HTML)
+// //                sectionCSS: 'display: block; width: 100%;', // (sets the styling of the blocks)
+//                 heightMargin: 16, // (in pixels, avoids collapsing blocks that are only slightly larger than maxHeight)
+//                 // collapsedHeight: 80
 
-        }); 
+//         }); 
     }
     readmoreActivation();
     

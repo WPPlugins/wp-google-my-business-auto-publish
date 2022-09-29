@@ -4,7 +4,7 @@
 *		Plugin Name: WP Google My Business Auto Publish
 *		Plugin URI: https://www.northernbeacheswebsites.com.au
 *		Description: Publish your latest posts to Google My Business automatically. 
-*		Version: 3.1
+*		Version: 3.2
 *		Author: Martin Gibson
 *		Text Domain: wp-google-my-business-auto-publish   
 *		Support: https://www.northernbeacheswebsites.com.au/contact
@@ -302,7 +302,7 @@ function wp_google_my_business_auto_publish_tab_content($tabName) {
                                                 $updatedDateTime = strtotime($updatedDateTime);
                                                 $updatedDateTime = date(get_option('date_format').' '.get_option('time_format'),$updatedDateTime);
     
-                                                echo '<td class="post-content">'.$googlePost['summary'].'</td>';
+                                                echo '<td><span class="post-content">'.$googlePost['summary'].'</span></td>';
                                                 echo '<td class="post-link"><a target="_blank" href="'.$googlePost['searchUrl'].'"><i class="fa fa-link" aria-hidden="true"></i></a></td>';
     
                                                 echo '<td class="cta-link">';
