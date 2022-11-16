@@ -816,7 +816,7 @@ function wp_google_my_business_auto_publish_hide_reviews_render() {
 
         $reviews = wp_google_my_business_auto_publish_get_reviews($location);
 
-        if($reviews !== 'ERROR'){
+        if($reviews !== 'ERROR' && !empty($reviews)){
             //start printing review rows
             
             $html .= '<ul class="google-reviews">';
