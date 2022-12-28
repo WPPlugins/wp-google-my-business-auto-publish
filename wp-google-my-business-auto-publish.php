@@ -4,7 +4,7 @@
 *		Plugin Name: WP Google My Business Auto Publish
 *		Plugin URI: https://www.northernbeacheswebsites.com.au
 *		Description: Publish your latest posts to Google My Business automatically. 
-*		Version: 3.3
+*		Version: 3.4
 *		Author: Martin Gibson
 *		Text Domain: wp-google-my-business-auto-publish   
 *		Support: https://www.northernbeacheswebsites.com.au/contact
@@ -597,13 +597,16 @@ function wp_google_my_business_auto_publish_translations() {
 * Add metabox to post
 */
 function wp_google_my_business_auto_publish_metabox($postType){
-    $options = get_option( 'wp_google_my_business_auto_publish_settings' );
-    $explodedPostTypes = explode(",",$options['wp_google_my_business_auto_publish_dont_share_types']);
-    $explodedPostTypes = array_map('strtolower', $explodedPostTypes);
-    
-    if(in_array($postType,$explodedPostTypes)) {
-        add_meta_box( 'wp_google_my_business_auto_publish_meta_box',__('WP Google My Business Auto Publish Settings', 'wp-google-my-business-auto-publish' ), 'wp_google_my_business_auto_publish_build_meta_box',$postType,'side','high');      
-    } 
+
+    if( get_option( 'wp_google_my_business_auto_publish_settings' ) ){
+        $options = get_option( 'wp_google_my_business_auto_publish_settings' );
+        $explodedPostTypes = explode(",",$options['wp_google_my_business_auto_publish_dont_share_types']);
+        $explodedPostTypes = array_map('strtolower', $explodedPostTypes);
+        
+        if(in_array($postType,$explodedPostTypes)) {
+            add_meta_box( 'wp_google_my_business_auto_publish_meta_box',__('WP Google My Business Auto Publish Settings', 'wp-google-my-business-auto-publish' ), 'wp_google_my_business_auto_publish_build_meta_box',$postType,'side','high');      
+        } 
+    }
 }
 add_action( 'add_meta_boxes', 'wp_google_my_business_auto_publish_metabox' );
 /**

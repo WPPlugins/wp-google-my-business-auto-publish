@@ -319,7 +319,7 @@ function wp_google_my_business_auto_publish_review_options_callback(){
                 $enabledLocations = $options['wp_google_my_business_auto_publish_location_selection'];
                 $locationNames = wp_google_my_business_auto_publish_get_specific_location();
 
-                var_dump($locationNames);
+                // var_dump($locationNames);
                 
                 $html .= '<tr>';
 
@@ -856,7 +856,10 @@ function wp_google_my_business_auto_publish_hide_reviews_render() {
 
 
                     //comment
-                    $html .= '<span class="review-comment">'.$review['comment'].'</span>';
+                    if( array_key_exists('comment', $review) ){
+                        $html .= '<span class="review-comment">'.$review['comment'].'</span>';
+                    }
+                    
             
                     $html .= '</div>';
             

@@ -25,18 +25,83 @@ function wp_google_my_business_auto_publish_review_shortcode( $atts ) {
             'show-quotes' => 'true', //also accepts false 
     ), $atts );
     
-    
+    //lets validate the parameters
+    $errors = false;
 
-    // function turnToInt($number){
-    //     return intval($number);
-    // }
+    if( strlen($a['location']) < 55 || strlen($a['location']) > 65 || strpos($a['location'], 'accounts') === false || strpos($a['location'], 'locations') === false ){
+        $errors = true;
+    } 
 
-    // function turnToBool($string){
-    //     //return filter_var($string, FILTER_VALIDATE_BOOLEAN);
-    //     return $string;
-    // }
+    $accepted_values = array('slider','grid');
+    if( !in_array($a['type'], $accepted_values) ){
+        $errors = true;
+    }
 
-    return wp_google_my_business_auto_publish_review_shortcode_content($a['location'],$a['type'],intval($a['minimum-stars']),$a['sort-by'],$a['sort-order'],intval($a['review-amount']),intval($a['slides-page']),intval($a['slides-scroll']),$a['autoplay'],intval($a['speed']),$a['transition'],$a['read-more'],$a['show-stars'],$a['show-date'],$a['show-quotes']);
+    if( !is_numeric( $a['minimum-stars'] ) ){
+        $errors = true;
+    }
+
+    $accepted_values = array('date','random','stars');
+    if( !in_array($a['sort-by'], $accepted_values) ){
+        $errors = true;
+    }
+
+    $accepted_values = array('asc','desc');
+    if( !in_array($a['sort-order'], $accepted_values) ){
+        $errors = true;
+    }
+
+    if( !is_numeric( $a['review-amount'] ) ){
+        $errors = true;
+    }
+
+    if( !is_numeric( $a['slides-page'] ) ){
+        $errors = true;
+    }
+
+    if( !is_numeric( $a['slides-scroll'] ) ){
+        $errors = true;
+    }
+
+    $accepted_values = array('false','true');
+    if( !in_array($a['autoplay'], $accepted_values) ){
+        $errors = true;
+    }
+
+    if( !is_numeric( $a['speed'] ) ){
+        $errors = true;
+    }
+
+    $accepted_values = array('slide','fade');
+    if( !in_array($a['transition'], $accepted_values) ){
+        $errors = true;
+    }
+
+    $accepted_values = array('false','true');
+    if( !in_array($a['read-more'], $accepted_values) ){
+        $errors = true;
+    }
+
+    $accepted_values = array('false','true');
+    if( !in_array($a['show-stars'], $accepted_values) ){
+        $errors = true;
+    }
+
+    $accepted_values = array('false','true');
+    if( !in_array($a['show-date'], $accepted_values) ){
+        $errors = true;
+    }
+
+    $accepted_values = array('false','true');
+    if( !in_array($a['show-quotes'], $accepted_values) ){
+        $errors = true;
+    }
+
+    if($errors){
+        return __('There were errors in your shortcode, please use the shortcode builder on the plugin settings page.','wp-google-my-business-auto-publish');
+    } else {
+        return wp_google_my_business_auto_publish_review_shortcode_content($a['location'],$a['type'],intval($a['minimum-stars']),$a['sort-by'],$a['sort-order'],intval($a['review-amount']),intval($a['slides-page']),intval($a['slides-scroll']),$a['autoplay'],intval($a['speed']),$a['transition'],$a['read-more'],$a['show-stars'],$a['show-date'],$a['show-quotes']);
+    }
 
 }
 add_shortcode('gmb-review', 'wp_google_my_business_auto_publish_review_shortcode');
