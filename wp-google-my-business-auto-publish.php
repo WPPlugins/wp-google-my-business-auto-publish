@@ -4,7 +4,7 @@
 *		Plugin Name: Auto Publish for Google My Business
 *		Plugin URI: https://www.northernbeacheswebsites.com.au
 *		Description: Publish your latest posts to Google My Business automatically. 
-*		Version: 3.5
+*		Version: 3.6
 *		Author: Martin Gibson
 *		Text Domain: auto-publish-for-google-my-business  
 *		Support: https://www.northernbeacheswebsites.com.au/contact
@@ -660,7 +660,7 @@ function wp_google_my_business_auto_publish_build_meta_box($post) {
                 
             }
 
-            echo '<option value="'.$key.'" '.$selectValue.'>'.$value.'</option>';
+            echo '<option value="'.esc_attr($key).'" '.$selectValue.'>'.esc_html($value).'</option>';
             
         }
         
@@ -1401,10 +1401,10 @@ function wp_google_my_business_auto_publish_additional_posts_column_data( $colum
     case 'shared_on_google' :
     if(metadata_exists('post', $post->ID, '_sent_to_google')) {
         foreach(array_reverse(get_post_meta($post->ID, '_sent_to_google', true )) as $share){
-            echo $share.'</br>';
+            echo esc_html($share).'</br>';
         }   
     } else {
-        echo 'Not shared <a class="send-to-google" href="" data="'.$post->ID.'">Share now</a>';    
+        echo 'Not shared <a class="send-to-google" href="" data="'.esc_attr($post->ID).'">Share now</a>';    
     } 
       break;    
     }
@@ -1558,7 +1558,7 @@ function wp_google_my_business_auto_publish_post_now_to_google() {
     
     } //end for each
     
-    echo $responseMessage;
+    echo esc_html($responseMessage);
     wp_die();
 }
 add_action( 'wp_ajax_post_now_to_google', 'wp_google_my_business_auto_publish_post_now_to_google' );

@@ -5,7 +5,7 @@
 * Requires at least: 4.0
 * Requires PHP: 5.2.4
 * Tested up to: 6.1.1
-* Stable tag: 3.5
+* Stable tag: 3.6
 * License: GPLv2 or later
 * License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,9 @@ Frequently asked questions can be found under the help tab on the plugin setting
 
 
 == Changelog ==
+
+= 3.6 =
+* General Security Improvements
 
 = 3.5 =
 * General Security Improvements
@@ -211,6 +214,9 @@ Frequently asked questions can be found under the help tab on the plugin setting
 
 
 == Upgrade Notice ==
+
+= 3.6 =
+* General Security Improvements
 
 = 3.5 =
 * General Security Improvements
