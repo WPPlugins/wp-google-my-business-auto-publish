@@ -1,24 +1,24 @@
-=== WP Google My Business Auto Publish ===
+=== Auto Publish for Google My Business ===
 * Contributors: northernbeacheswebsites
 * Donate link: https://northernbeacheswebsites.com.au/product/donate-to-northern-beaches-websites/
 * Tags: google my business, google my business auto publish, google business, auto publish, autopublish, google business auto publish, social media auto publish, social network auto publish
 * Requires at least: 4.0
 * Requires PHP: 5.2.4
 * Tested up to: 6.1.1
-* Stable tag: 3.4
+* Stable tag: 3.5
 * License: GPLv2 or later
 * License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
 
-WP Google My Business Auto Publish automatically publishes posts, custom posts and pages to your Google Business page or display Google My Business reviews via a shortcode.
+Auto Publish for Google My Business automatically publishes posts, custom posts and pages to your Google Business page or display Google My Business reviews via a shortcode.
 
 == Description ==
 
 = Auto Publishing =
 
-WP Google My Business Auto Publish lets you publish posts, custom posts and pages automatically from WordPress to your Google My Business page. Posts can be scheduled as well!
+Auto Publish for Google My Business lets you publish posts, custom posts and pages automatically from WordPress to your Google My Business page. Posts can be scheduled as well!
 
-Creating content on Google My Business is becoming an increasingly important SEO factor. But the problem is it can be a hassle creating new content and easy to forget. With WP Google My Business Auto Publish you can start getting more content on your, or your clients' business page on Google without having to do any additional operations.
+Creating content on Google My Business is becoming an increasingly important SEO factor. But the problem is it can be a hassle creating new content and easy to forget. With Auto Publish for Google My Business you can start getting more content on your, or your clients' business page on Google without having to do any additional operations.
 
 The plugin is simple, lightweight and FULLY free. You can also setup a default share message (which includes time saving shortcodes) and an action type for all your posts which you can override on the individual post page as well. You can also filter items to be published based on categories selected on the plugin settings page. You can choose whether you want to share posts, custom posts and pages.
 
@@ -42,7 +42,7 @@ The plugin comes with an FAQ section accessible from the plugin settings page an
 
 = Announcing AutoSocial =
 
-Please check out the pro version called AutoSocial which provides the same functionality as WP Google My Business Auto Publish but adds Facebook, LinkedIn, Twitter, Instagram and Pinterest. AutoSocial has many other cool features you will love as well! [Learn more](https://northernbeacheswebsites.com.au/autosocial/)
+Please check out the pro version called AutoSocial which provides the same functionality as Auto Publish for Google My Business but adds Facebook, LinkedIn, Twitter, Instagram and Pinterest. AutoSocial has many other cool features you will love as well! [Learn more](https://northernbeacheswebsites.com.au/autosocial/)
 
 == Installation ==
 
@@ -56,7 +56,7 @@ There are a couple of methods for installing and setting up this plugin.
 
 = Install via the Admin Area =
 
-1. In the admin area go to Plugins > Add New and search for "WP Google My Business Auto Publish"
+1. In the admin area go to Plugins > Add New and search for "Auto Publish for Google My Business"
 2. Click install and then click activate
 
 
@@ -80,6 +80,9 @@ Frequently asked questions can be found under the help tab on the plugin setting
 
 
 == Changelog ==
+
+= 3.5 =
+* General Security Improvements
 
 = 3.4 =
 * Security update for shortcode
@@ -160,7 +163,7 @@ Frequently asked questions can be found under the help tab on the plugin setting
 * Better error reporting when using share now feature
 
 = 2.5 =
-* Announcing AutoSocial our new premium version of WP Google My Business Auto Publish
+* Announcing AutoSocial our new premium version of Auto Publish for Google My Business
 
 = 2.4 =
 * Better error handling when no settings present
@@ -206,7 +209,11 @@ Frequently asked questions can be found under the help tab on the plugin setting
 = 1.0 =
 * Initial launch of the plugin
 
+
 == Upgrade Notice ==
+
+= 3.5 =
+* General Security Improvements
 
 = 3.4 =
 * Security update for shortcode
@@ -287,7 +294,7 @@ Frequently asked questions can be found under the help tab on the plugin setting
 * Better error reporting when using share now feature
 
 = 2.5 =
-* Announcing AutoSocial our new premium version of WP Google My Business Auto Publish
+* Announcing AutoSocial our new premium version of Auto Publish for Google My Business
 
 = 2.4 =
 * Better error handling when no settings present

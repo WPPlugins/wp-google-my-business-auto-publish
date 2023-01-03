@@ -1,12 +1,12 @@
 <?php
 
 /*
-*		Plugin Name: WP Google My Business Auto Publish
+*		Plugin Name: Auto Publish for Google My Business
 *		Plugin URI: https://www.northernbeacheswebsites.com.au
 *		Description: Publish your latest posts to Google My Business automatically. 
-*		Version: 3.4
+*		Version: 3.5
 *		Author: Martin Gibson
-*		Text Domain: wp-google-my-business-auto-publish   
+*		Text Domain: auto-publish-for-google-my-business  
 *		Support: https://www.northernbeacheswebsites.com.au/contact
 *		Licence: GPL2
 */
@@ -38,7 +38,7 @@ function wp_google_my_business_auto_publish_add_admin_menu(  ) {
     
     global $wp_google_my_business_auto_publish_settings_page;
     
-	$wp_google_my_business_auto_publish_settings_page = add_menu_page( 'WP GMB Auto Publish', 'WP GMB Auto Publish', 'manage_options', 'wp_google_my_business_auto_publish', 'wp_google_my_business_auto_publish_options_page',$menu_icon_svg);
+	$wp_google_my_business_auto_publish_settings_page = add_menu_page( 'Auto Publish for Google My Business', 'Auto Publish for Google My Business', 'manage_options', 'wp_google_my_business_auto_publish', 'wp_google_my_business_auto_publish_options_page',$menu_icon_svg);
 }
 /**
 * 
@@ -75,7 +75,7 @@ function wp_google_my_business_auto_publish_tab_content($tabName) {
     $options = get_option( 'wp_google_my_business_auto_publish_settings' );  
     
     ?>
-    <div class="tab-content" id="<?php echo $tabName; ?>">
+    <div class="tab-content" id="<?php echo esc_attr($tabName); ?>">
         <div class="meta-box-sortables ui-sortable">
             <div class="postbox">
                 <div class="inside">
@@ -155,9 +155,9 @@ function wp_google_my_business_auto_publish_tab_content($tabName) {
                         
                         
                         
-                        <p><code><?php echo 'PHP Version: <strong>'.phpversion().'</strong>'; ?></br>
-                        <?php echo 'Wordpress Version: <strong>'.get_bloginfo('version').'</strong>'; ?></br>
-                        Plugin Version: <strong><?php echo wp_google_my_business_auto_publish_get_version(); ?></strong></br>
+                        <p><code><?php echo 'PHP Version: <strong>'.esc_html(phpversion()).'</strong>'; ?></br>
+                        <?php echo 'Wordpress Version: <strong>'.esc_html(get_bloginfo('version')).'</strong>'; ?></br>
+                        Plugin Version: <strong><?php echo esc_html(wp_google_my_business_auto_publish_get_version()); ?></strong></br>
                     
                         <?php if(isset($_SERVER['HTTPS'])) {
                             echo 'HTTP OR HTTPS: <strong>HTTPS</strong></br>';   
@@ -173,15 +173,17 @@ function wp_google_my_business_auto_publish_tab_content($tabName) {
 
                         Active Plugins:</br> 
                         <?php 
-                        $active_plugins=get_option('active_plugins');
-                        $plugins=get_plugins();
-                        $activated_plugins=array();
+
+                        $active_plugins = get_option('active_plugins');
+                        $plugins = get_plugins();
+                        $activated_plugins = array();
+
                         foreach ($active_plugins as $plugin){           
-                        array_push($activated_plugins, $plugins[$plugin]);     
+                            array_push($activated_plugins, $plugins[$plugin]);     
                         } 
 
                         foreach ($activated_plugins as $key){  
-                        echo '<strong>'.$key['Name'].'</strong></br>';
+                            echo '<strong>'.esc_html($key['Name']).'</strong></br>';
                         }
 
 
@@ -195,23 +197,18 @@ function wp_google_my_business_auto_publish_tab_content($tabName) {
                             foreach($locations as $location){
 
                                 if(array_key_exists('locationState',$location)){
-                                    echo '<strong>'.$location['title'].'</strong> '.json_encode($location['locationState']).'</br>';
+                                    echo '<strong>'.esc_html($location['title']).'</strong> '.esc_html(json_encode($location['locationState'])).'</br>';
                                 } else {
-                                    echo '<strong>'.$location['title'].'</strong></br>';
+                                    echo '<strong>'.esc_html($location['title']).'</strong></br>';
                                 }
 
                                 
                             }
 
-                            // var_dump(get_transient('wp_google_my_business_auto_publish_locations'));
-
                         }
 
                         ?></code></p>
-                        
-                       
-
-
+  
                     </div>
                     
                 </div>
@@ -258,13 +255,9 @@ function wp_google_my_business_auto_publish_tab_content($tabName) {
                         foreach($enabledLocationsAsArray as $location){
                         
                         ?>                                                
-                        
-                        
-                        
-                            <h3><?php echo $locationData[$location]; ?></h3>
-                        
-                        
-                        
+ 
+                            <h3><?php echo esc_html($locationData[$location]); ?></h3>
+
                             <table class="manage-google-posts-table">
                                 <thead>
                                     <tr>
@@ -309,13 +302,13 @@ function wp_google_my_business_auto_publish_tab_content($tabName) {
                                                 $updatedDateTime = strtotime($updatedDateTime);
                                                 $updatedDateTime = date(get_option('date_format').' '.get_option('time_format'),$updatedDateTime);
     
-                                                echo '<td><span class="post-content">'.$googlePost['summary'].'</span></td>';
-                                                echo '<td class="post-link"><a target="_blank" href="'.$googlePost['searchUrl'].'"><i class="fa fa-link" aria-hidden="true"></i></a></td>';
+                                                echo '<td><span class="post-content">'.esc_html($googlePost['summary']).'</span></td>';
+                                                echo '<td class="post-link"><a target="_blank" href="'.esc_url($googlePost['searchUrl']).'"><i class="fa fa-link" aria-hidden="true"></i></a></td>';
     
                                                 echo '<td class="cta-link">';
-                                                if(isset($googlePost['callToAction'])){
+                                                if(isset($googlePost['callToAction']['url'])){
     
-                                                    echo '<a target="_blank" href="'.$googlePost['callToAction']['url'].'"><i class="fa fa-link" aria-hidden="true"></i></a>';
+                                                    echo '<a target="_blank" href="'.esc_url($googlePost['callToAction']['url']).'"><i class="fa fa-link" aria-hidden="true"></i></a>';
     
                                                     $postLinkData = $googlePost['callToAction']['url'];
                                                     $postActionData = $googlePost['callToAction']['actionType'];    
@@ -332,7 +325,7 @@ function wp_google_my_business_auto_publish_tab_content($tabName) {
                                                 echo '<td class="post-image">';
                                                 if(isset($googlePost['media']) && $googlePost['media'][0]['mediaFormat'] == 'PHOTO'){
     
-                                                    echo '<a target="_blank" href="'.$googlePost['media'][0]['googleUrl'].'"><img style="object-fit: cover;" src="'.$googlePost['media'][0]['googleUrl'].'" height="50" width="50"></a>'; 
+                                                    echo '<a target="_blank" href="'.esc_url($googlePost['media'][0]['googleUrl']).'"><img style="object-fit: cover;" src="'.esc_url($googlePost['media'][0]['googleUrl']).'" height="50" width="50"></a>'; 
     
                                                     $postImage = $googlePost['media'][0]['googleUrl'];
     
@@ -342,12 +335,12 @@ function wp_google_my_business_auto_publish_tab_content($tabName) {
     
                                                 echo '</td>';
     
-                                                echo '<td class="post-created">'.$createdDateTime.'</td>';
-                                                echo '<td class="post-updated">'.$updatedDateTime.'</td>';
+                                                echo '<td class="post-created">'.esc_html($createdDateTime).'</td>';
+                                                echo '<td class="post-updated">'.esc_html($updatedDateTime).'</td>';
     
                                                 echo '<td class="manage-post">';
     
-                                                echo '<a style="margin-right:10px;" class="delete-google-post" data="'.$googlePost['name'].'" href="#"><i  class="fa fa-trash" aria-hidden="true"></i></a>';
+                                                echo '<a style="margin-right:10px;" class="delete-google-post" data="'.esc_attr($googlePost['name']).'" href="#"><i  class="fa fa-trash" aria-hidden="true"></i></a>';
     
                                                 //do event check
                                                 if(isset($googlePost['event'])){
@@ -375,14 +368,14 @@ function wp_google_my_business_auto_publish_tab_content($tabName) {
     
                                                 echo '<a class="edit-google-post" data="'.$googlePost['name'].'"         
     
-                                                data-postContent="'.$googlePost['summary'].'"
-                                                data-postLink="'.$postLinkData.'"
-                                                data-postAction="'.$postActionData.'"
-                                                data-postImage="'.$postImage.'"
-                                                data-makeAnEvent="'.$googlePost['topicType'].'"
-                                                data-eventName="'.$postEventName.'"
-                                                data-eventStart="'.$postEventStart.'"
-                                                data-eventEnd="'.$postEventEnd.'"
+                                                data-postContent="'.esc_attr($googlePost['summary']).'"
+                                                data-postLink="'.esc_attr($postLinkData).'"
+                                                data-postAction="'.esc_attr($postActionData).'"
+                                                data-postImage="'.esc_attr($postImage).'"
+                                                data-makeAnEvent="'.esc_attr($googlePost['topicType']).'"
+                                                data-eventName="'.esc_attr($postEventName).'"
+                                                data-eventStart="'.esc_attr($postEventStart).'"
+                                                data-eventEnd="'.esc_attr($postEventEnd).'"
     
                                                 href="#"><i class="fa fa-pencil-square-o" aria-hidden="true"></i></a>';
     
@@ -450,7 +443,6 @@ function wp_google_my_business_auto_publish_register_admin($hook)
     //get settings page
     global $wp_google_my_business_auto_publish_settings_page;
     
-    
     if(in_array($hook, array('post.php', 'post-new.php' , 'edit.php') )){
         
         //scripts
@@ -463,10 +455,6 @@ function wp_google_my_business_auto_publish_register_admin($hook)
         wp_enqueue_style( 'font-awesome-icons', plugins_url( '/inc/external/font-awesome.min.css', __FILE__ ));
         wp_enqueue_style( 'custom-style', plugins_url( '/inc/poststyle.css', __FILE__ ), array(),wp_google_my_business_auto_publish_get_version()); 
 
-        
-        
-        
-        
     } elseif($wp_google_my_business_auto_publish_settings_page == $hook){
         
         //scripts
@@ -480,8 +468,7 @@ function wp_google_my_business_auto_publish_register_admin($hook)
         
         wp_enqueue_media(); 
         wp_enqueue_script('read-more-gmb', plugins_url('/inc/external/readmore.min.js', __FILE__ ), array( 'jquery'));
-        
-
+ 
         //styles
         wp_enqueue_style( 'custom-admin-style', plugins_url( '/inc/adminstyle.css', __FILE__ ),array(),wp_google_my_business_auto_publish_get_version());
         wp_enqueue_style( 'custom-frontend-style', plugins_url( '/inc/frontendstyle.css', __FILE__ ),array(),wp_google_my_business_auto_publish_get_version());
@@ -489,16 +476,11 @@ function wp_google_my_business_auto_publish_register_admin($hook)
         wp_enqueue_style( 'timedatepicker-style', plugins_url( '/inc/external/bootstrap-datetimepicker.min.css', __FILE__ )); 
         wp_enqueue_style( 'slick-style', plugins_url( '/inc/external/slick.css', __FILE__ ));
 
-        
     } else {
         
         return;
     }
-    
-    
-
-    
-    
+  
 }
 add_action( 'admin_enqueue_scripts', 'wp_google_my_business_auto_publish_register_admin' );
 /**
@@ -509,27 +491,15 @@ add_action( 'admin_enqueue_scripts', 'wp_google_my_business_auto_publish_registe
 */
 function wp_google_my_business_auto_publish_register_frontend(){
 
+    //scripts
+    wp_register_script( 'slick', plugins_url( '/inc/external/slick.min.js', __FILE__ ), array( 'jquery'),1.9);
+    wp_register_script( 'custom-frontend-script', plugins_url( '/inc/frontendscript.js', __FILE__ ), array( 'jquery'),wp_google_my_business_auto_publish_get_version());
+    wp_register_script('read-more-gmb', plugins_url('/inc/external/readmore.min.js', __FILE__ ), array( 'jquery'));
 
-    // //get options
-    // $options = get_option( 'wp_google_my_business_auto_publish_settings' );
-    // $disableFrontend = $options['wp_google_my_business_auto_publish_disable_frontend'];
-
-    // if(!isset($disableFrontend)){
-        //scripts
-        wp_register_script( 'slick', plugins_url( '/inc/external/slick.min.js', __FILE__ ), array( 'jquery'),1.9);
-        wp_register_script( 'custom-frontend-script', plugins_url( '/inc/frontendscript.js', __FILE__ ), array( 'jquery'),wp_google_my_business_auto_publish_get_version());
-        wp_register_script('read-more-gmb', plugins_url('/inc/external/readmore.min.js', __FILE__ ), array( 'jquery'));
-
-        //styles
-        wp_register_style( 'custom-frontend-style', plugins_url( '/inc/frontendstyle.css', __FILE__ ),array(),wp_google_my_business_auto_publish_get_version());
-        wp_register_style( 'font-awesome-icons', plugins_url( '/inc/external/font-awesome.min.css', __FILE__ ));
-        wp_register_style( 'slick-style', plugins_url( '/inc/external/slick.css', __FILE__ ));
-
-    // }
-
-    
-
-
+    //styles
+    wp_register_style( 'custom-frontend-style', plugins_url( '/inc/frontendstyle.css', __FILE__ ),array(),wp_google_my_business_auto_publish_get_version());
+    wp_register_style( 'font-awesome-icons', plugins_url( '/inc/external/font-awesome.min.css', __FILE__ ));
+    wp_register_style( 'slick-style', plugins_url( '/inc/external/slick.css', __FILE__ ));
 
 }
 add_action( 'wp_enqueue_scripts', 'wp_google_my_business_auto_publish_register_frontend' );
@@ -604,7 +574,7 @@ function wp_google_my_business_auto_publish_metabox($postType){
         $explodedPostTypes = array_map('strtolower', $explodedPostTypes);
         
         if(in_array($postType,$explodedPostTypes)) {
-            add_meta_box( 'wp_google_my_business_auto_publish_meta_box',__('WP Google My Business Auto Publish Settings', 'wp-google-my-business-auto-publish' ), 'wp_google_my_business_auto_publish_build_meta_box',$postType,'side','high');      
+            add_meta_box( 'wp_google_my_business_auto_publish_meta_box',__('Auto Publish for Google My Business Settings', 'wp-google-my-business-auto-publish' ), 'wp_google_my_business_auto_publish_build_meta_box',$postType,'side','high');      
         } 
     }
 }
@@ -633,192 +603,186 @@ function wp_google_my_business_auto_publish_build_meta_box($post) {
     
     $current_event_end_date_time = get_post_meta( $post->ID, '_event_end_date_time', true );
     
-    
     $current_location_selection_google = get_post_meta( $post->ID, '_location_selection_google', true );
     
-      
-    
-?>
-<div class='inside'>
-    
-    
-    
 
+    ?>
+    <div class='inside'>
 
-    <p>        
-    <?php if($current_dont_share_post_google == "yes") $current_dont_share_post_google_checked = 'checked="checked"'; ?>
-    <div id="dont-sent-to-google-checkbox-line">   
-    <input id="dont-sent-to-google-checkbox" <?php if(isset($options['wp_google_my_business_auto_publish_default_share'])){echo 'data="dont-publish-by-default"';}?> type="checkbox" name="dont-share-post-google" value="yes" <?php if(isset($current_dont_share_post_google_checked)){ echo esc_attr($current_dont_share_post_google_checked);} ?>> <?php echo __( 'Don\'t share this post', 'wp-google-my-business-auto-publish' ); ?></div>
-    </p>
-    
-    
-	<p class="custom-google-metabox-setting"><?php echo __( 'Custom Share Message:', 'wp-google-my-business-auto-publish' ); ?><br>
-        <textarea cols="29" rows="3" name="custom-google-share-message" id="custom-share-message-google"><?php
-    
-        if(strlen($current_custom_google_share_message)>0) {
-           echo esc_attr($current_custom_google_share_message); 
-        } elseif (isset($options['wp_google_my_business_auto_publish_default_share_message'])) {
-            echo esc_attr($options['wp_google_my_business_auto_publish_default_share_message']);
-        } else {
-            echo '';
-        }  
-    
-        ?></textarea>
-	</p>
-  
-    
-    
-    <p class="custom-google-metabox-setting">        
-    <?php   
-    $values = array('LEARN_MORE' => 'Learn More','BOOK' => 'Book','ORDER' => 'Order','SHOP' => 'Shop','SIGN_UP' => 'Sign Up');
-    
-    echo __( 'Custom Button:', 'wp-google-my-business-auto-publish' );
-    
-    echo '<br><select name="custom-google-button" id="custom-button">';
-    
-    if(strlen($current_custom_google_button)>0){
-        $currentButton = $current_custom_google_button; 
-    } elseif (isset($options['wp_google_my_business_auto_publish_default_action_type'])){
-        $currentButton = $options['wp_google_my_business_auto_publish_default_action_type'];    
-    } else {
-        $currentButton = 'LEARN_MORE';      
-    }
-    
-    
-    foreach($values as $key => $value){
+        <p>        
+        <?php if($current_dont_share_post_google == "yes") $current_dont_share_post_google_checked = 'checked="checked"'; ?>
+        <div id="dont-sent-to-google-checkbox-line">   
+        <input id="dont-sent-to-google-checkbox" <?php if(isset($options['wp_google_my_business_auto_publish_default_share'])){echo 'data="dont-publish-by-default"';}?> type="checkbox" name="dont-share-post-google" value="yes" <?php if(isset($current_dont_share_post_google_checked)){ echo esc_attr($current_dont_share_post_google_checked);} ?>> <?php echo __( 'Don\'t share this post', 'wp-google-my-business-auto-publish' ); ?></div>
+        </p>
         
-        if($key == $currentButton){
-            
-            $selectValue = 'selected="selected"';
-            
+        
+        <p class="custom-google-metabox-setting"><?php echo __( 'Custom Share Message:', 'wp-google-my-business-auto-publish' ); ?><br>
+            <textarea cols="29" rows="3" name="custom-google-share-message" id="custom-share-message-google"><?php
+        
+            if(strlen($current_custom_google_share_message)>0) {
+            echo esc_attr($current_custom_google_share_message); 
+            } elseif (isset($options['wp_google_my_business_auto_publish_default_share_message'])) {
+                echo esc_attr($options['wp_google_my_business_auto_publish_default_share_message']);
+            } else {
+                echo '';
+            }  
+        
+            ?></textarea>
+        </p>
+    
+        
+        
+        <p class="custom-google-metabox-setting">        
+        <?php   
+        $values = array('LEARN_MORE' => 'Learn More','BOOK' => 'Book','ORDER' => 'Order','SHOP' => 'Shop','SIGN_UP' => 'Sign Up');
+        
+        echo __( 'Custom Button:', 'wp-google-my-business-auto-publish' );
+        
+        echo '<br><select name="custom-google-button" id="custom-button">';
+        
+        if(strlen($current_custom_google_button)>0){
+            $currentButton = $current_custom_google_button; 
+        } elseif (isset($options['wp_google_my_business_auto_publish_default_action_type'])){
+            $currentButton = $options['wp_google_my_business_auto_publish_default_action_type'];    
         } else {
-            $selectValue = '';    
+            $currentButton = 'LEARN_MORE';      
+        }
+        
+        
+        foreach($values as $key => $value){
+            
+            if($key == $currentButton){
+                
+                $selectValue = 'selected="selected"';
+                
+            } else {
+                $selectValue = '';    
+                
+            }
+
+            echo '<option value="'.$key.'" '.$selectValue.'>'.$value.'</option>';
             
         }
-
-        echo '<option value="'.$key.'" '.$selectValue.'>'.$value.'</option>';
         
-    }
-    
-    echo '</select>';
-    
-    ?>
-
-    </p>
-
-
-
-    <p class="custom-google-metabox-setting">        
-    <?php if($current_make_an_event == "yes") $current_make_an_event_checked = 'checked="checked"'; ?>
-     
-    <input id="make-an-event-checkbox" type="checkbox" name="make-an-event" value="yes" <?php if(isset($current_make_an_event_checked)){ echo esc_attr($current_make_an_event_checked);} ?>> <?php echo __( 'Make post an event', 'wp-google-my-business-auto-publish' ); ?>
+        echo '</select>';
         
-    </p>
+        ?>
+
+        </p>
 
 
 
-    <p class="gmb-event"><?php echo __( 'Event Title:', 'wp-google-my-business-auto-publish' ); ?><br>
-        <input  name="event-title"  id="event-title-google" value="<?php
-    
-        if(strlen($current_event_title)>0) {
-           echo esc_attr($current_event_title); 
-        } else {
-            echo '';
-        }  
-    
-        ?>">
-	</p>
-
-
-
-    <p class="gmb-event"><?php echo __( 'Event Start:', 'wp-google-my-business-auto-publish' ); ?><br>
-        <input class="gmb-timedatepicker" name="event-start-date-time" id="event-start-date-time" value="<?php
-    
-        if(strlen($current_event_start_date_time)>0) {
-           echo esc_attr($current_event_start_date_time); 
-        } else {
-            echo '';
-        }  
-    
-        ?>">
-	</p>
-
-    <p class="gmb-event"><?php echo __( 'Event End:', 'wp-google-my-business-auto-publish' ); ?><br>
-        <input class="gmb-timedatepicker" name="event-end-date-time" id="event-end-date-time" value="<?php
-    
-        if(strlen($current_event_end_date_time)>0) {
-           echo esc_attr($current_event_end_date_time); 
-        } else {
-            echo '';
-        }  
-    
-        ?>">
-	</p>
-
-
-    
-    
-
-    <div style="padding-top:5px;" class="custom-google-metabox-setting"><?php echo __( 'Location selection:', 'wp-google-my-business-auto-publish' ); ?><br>
+        <p class="custom-google-metabox-setting">        
+        <?php if($current_make_an_event == "yes") $current_make_an_event_checked = 'checked="checked"'; ?>
         
-        <ul id="post-meta-locations-list">
-
-            <?php
+        <input id="make-an-event-checkbox" type="checkbox" name="make-an-event" value="yes" <?php if(isset($current_make_an_event_checked)){ echo esc_attr($current_make_an_event_checked);} ?>> <?php echo __( 'Make post an event', 'wp-google-my-business-auto-publish' ); ?>
             
-            if(metadata_exists('post', $post->ID, '_location_selection_google')){
-                
-                $selectedItems = $current_location_selection_google;        
-                $selectedItems = explode(",",$selectedItems);   
-                
-            } elseif(isset($options['wp_google_my_business_auto_publish_default_locations'])){
-                $selectedItems = $options['wp_google_my_business_auto_publish_default_locations'];        
-                $selectedItems = explode(",",$selectedItems);     
+        </p>
+
+
+
+        <p class="gmb-event"><?php echo __( 'Event Title:', 'wp-google-my-business-auto-publish' ); ?><br>
+            <input  name="event-title"  id="event-title-google" value="<?php
+        
+            if(strlen($current_event_title)>0) {
+            echo esc_attr($current_event_title); 
             } else {
-                $selectedItems = array();    
-            }                                            
+                echo '';
+            }  
+        
+            ?>">
+        </p>
 
-            echo wp_google_my_business_auto_publish_render_location_list_items($selectedItems);     
 
-            ?>                                            
-        </ul>
+
+        <p class="gmb-event"><?php echo __( 'Event Start:', 'wp-google-my-business-auto-publish' ); ?><br>
+            <input class="gmb-timedatepicker" name="event-start-date-time" id="event-start-date-time" value="<?php
+        
+            if(strlen($current_event_start_date_time)>0) {
+            echo esc_attr($current_event_start_date_time); 
+            } else {
+                echo '';
+            }  
+        
+            ?>">
+        </p>
+
+        <p class="gmb-event"><?php echo __( 'Event End:', 'wp-google-my-business-auto-publish' ); ?><br>
+            <input class="gmb-timedatepicker" name="event-end-date-time" id="event-end-date-time" value="<?php
+        
+            if(strlen($current_event_end_date_time)>0) {
+            echo esc_attr($current_event_end_date_time); 
+            } else {
+                echo '';
+            }  
+        
+            ?>">
+        </p>
+
 
         
         
-        <input style="display:none;" name="location-selection-google"  id="location-selection-google" value="<?php
-    
-        if(metadata_exists('post', $post->ID, '_location_selection_google')) {
-           echo esc_attr($current_location_selection_google); 
-        } elseif(isset($options['wp_google_my_business_auto_publish_default_locations'])) {
-            echo $options['wp_google_my_business_auto_publish_default_locations'];     
-        } else {
-            echo '';    
-        }  
-    
-        ?>">
-	</div>
 
-
-    
-
-    
-    <?php if(metadata_exists('post', $post->ID, '_sent_to_google')) {
-    echo '<strong>Share History</strong></br>';
+        <div style="padding-top:5px;" class="custom-google-metabox-setting"><?php echo __( 'Location selection:', 'wp-google-my-business-auto-publish' ); ?><br>
             
-    foreach(array_reverse(get_post_meta($post->ID, '_sent_to_google', true )) as $share){
-            echo $share.'</br>';
-    }                    
-    }
-    ?>
-    
-    <a href="" style="margin-top: 10px;" data="<?php echo $post->ID; ?>" class="button send-to-google custom-google-metabox-setting"><?php echo __( 'Share Now', 'wp-google-my-business-auto-publish' ); ?></a>
+            <ul id="post-meta-locations-list">
+
+                <?php
+                
+                if(metadata_exists('post', $post->ID, '_location_selection_google')){
+                    
+                    $selectedItems = $current_location_selection_google;        
+                    $selectedItems = explode(",",$selectedItems);   
+                    
+                } elseif(isset($options['wp_google_my_business_auto_publish_default_locations'])){
+                    $selectedItems = $options['wp_google_my_business_auto_publish_default_locations'];        
+                    $selectedItems = explode(",",$selectedItems);     
+                } else {
+                    $selectedItems = array();    
+                }                                            
+
+                echo wp_google_my_business_auto_publish_render_location_list_items($selectedItems);     
+
+                ?>                                            
+            </ul>
+
+            
+            
+            <input style="display:none;" name="location-selection-google"  id="location-selection-google" value="<?php
+        
+            if(metadata_exists('post', $post->ID, '_location_selection_google')) {
+            echo esc_attr($current_location_selection_google); 
+            } elseif(isset($options['wp_google_my_business_auto_publish_default_locations'])) {
+                echo $options['wp_google_my_business_auto_publish_default_locations'];     
+            } else {
+                echo '';    
+            }  
+        
+            ?>">
+        </div>
 
 
-    <div style="display: none; margin-top:15px;" data-dismissible="disable-done-notice-forever" class="notice notice-success is-dismissible inline gmb-settings-saved">
-    <p><?php  _e('Settings saved', 'wp-google-my-business-auto-publish' ); ?></p>       
+        
+
+        
+        <?php if(metadata_exists('post', $post->ID, '_sent_to_google')) {
+        echo '<strong>Share History</strong></br>';
+                
+        foreach(array_reverse(get_post_meta($post->ID, '_sent_to_google', true )) as $share){
+                echo $share.'</br>';
+        }                    
+        }
+        ?>
+        
+        <a href="" style="margin-top: 10px;" data="<?php echo $post->ID; ?>" class="button send-to-google custom-google-metabox-setting"><?php echo __( 'Share Now', 'wp-google-my-business-auto-publish' ); ?></a>
+
+
+        <div style="display: none; margin-top:15px;" data-dismissible="disable-done-notice-forever" class="notice notice-success is-dismissible inline gmb-settings-saved">
+        <p><?php  _e('Settings saved', 'wp-google-my-business-auto-publish' ); ?></p>       
+        </div>
+        
+        
     </div>
-    
-    
-</div>
 <?php     
 }
 /**
@@ -828,8 +792,9 @@ function wp_google_my_business_auto_publish_build_meta_box($post) {
 * Function to save meta box information
 */
 function wp_google_my_business_auto_publish_save_meta_boxes_data($post_id,$post){
+
     if ( !isset( $_POST['wp_google_my_business_auto_publish_meta_box_nonce'] ) || !wp_verify_nonce( $_POST['wp_google_my_business_auto_publish_meta_box_nonce'], basename( __FILE__ ) ) ){
-	return;
+	    return;
     }
     //don't do anything for autosaves 
     if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ){
@@ -878,8 +843,7 @@ function wp_google_my_business_auto_publish_save_meta_boxes_data($post_id,$post)
     if ( isset( $_REQUEST['location-selection-google'] ) ) {
 		update_post_meta( $post_id, '_location_selection_google', sanitize_text_field( $_POST['location-selection-google'] ) );
 	}
-    
-    
+
 }
 add_action( 'save_post', 'wp_google_my_business_auto_publish_save_meta_boxes_data',10,2);
 /**
@@ -928,73 +892,71 @@ add_action( 'wp_ajax_save_authentication_details', 'wp_google_my_business_auto_p
 */
 function wp_google_my_business_auto_publish_get_access_token() {
     
+    $getTransient = get_transient('wp_google_my_business_auto_publish_auth_settings');
     
-        $getTransient = get_transient('wp_google_my_business_auto_publish_auth_settings');
+    //if the transient exists
+    if ($getTransient != false){
         
-        //if the transient exists
-        if ($getTransient != false){
-            
-            return $getTransient;
-  
-        } else {
+        return $getTransient;
 
-            
-            //the transient doesn't exist therefore do api call
+    } else {
 
-            if( get_option('wp_google_my_business_auto_publish_auth_settings') ){
+        
+        //the transient doesn't exist therefore do api call
 
-                $pluginSettings = get_option('wp_google_my_business_auto_publish_auth_settings');
+        if( get_option('wp_google_my_business_auto_publish_auth_settings') ){
 
-                //current refresh token
-                $currentRefreshToken = $pluginSettings['refresh_token'];
+            $pluginSettings = get_option('wp_google_my_business_auto_publish_auth_settings');
+
+            //current refresh token
+            $currentRefreshToken = $pluginSettings['refresh_token'];
 
 
-                //do response
-                $response = wp_remote_post( 'https://www.googleapis.com/oauth2/v4/token?refresh_token='.$currentRefreshToken.'&client_id=979275334189-mqphf6kpvpji9km7i6pm0sq5ddvfoa60.apps.googleusercontent.com&client_secret=hENqfr4whG7qs5QxSSzOa9_s&grant_type=refresh_token' );
+            //do response
+            $response = wp_remote_post( 'https://www.googleapis.com/oauth2/v4/token?refresh_token='.$currentRefreshToken.'&client_id=979275334189-mqphf6kpvpji9km7i6pm0sq5ddvfoa60.apps.googleusercontent.com&client_secret=hENqfr4whG7qs5QxSSzOa9_s&grant_type=refresh_token' );
 
-                if ( ! is_wp_error( $response ) ) {
-                    // The request went through successfully, check the response code against
-                    // what we're expecting
-                    if ( 200 == wp_remote_retrieve_response_code( $response ) ) {
+            if ( ! is_wp_error( $response ) ) {
+                // The request went through successfully, check the response code against
+                // what we're expecting
+                if ( 200 == wp_remote_retrieve_response_code( $response ) ) {
 
-    
-                        //get new acess token and refresh token
-                            
-                        $jsondata = json_decode(preg_replace('/("\w+"):(\d+(\.\d+)?)/', '\\1:"\\2"', $response['body']), true); 
 
-                        $newAccessToken = sanitize_text_field($jsondata['access_token']);
-                        //$newRefreshToken = $jsondata['refresh_token'];
-
-                        //now we need to update the settings
-                        //set the new values from the existing array
-                        $pluginSettings['access_token'] = $newAccessToken;
-                        //$pluginSettings['refresh_token'] = $newRefreshToken;
-
-                        //update the option
-                        update_option('wp_google_my_business_auto_publish_auth_settings', $pluginSettings);
+                    //get new acess token and refresh token
                         
-                        //set the transient
-                        //we will make this transient expire just before 60 minutes
-                        set_transient( 'wp_google_my_business_auto_publish_auth_settings',$newAccessToken,MINUTE_IN_SECONDS*45);
-                        
-                        //return the array
-                        return $newAccessToken;
+                    $jsondata = json_decode(preg_replace('/("\w+"):(\d+(\.\d+)?)/', '\\1:"\\2"', $response['body']), true); 
 
+                    $newAccessToken = sanitize_text_field($jsondata['access_token']);
+                    //$newRefreshToken = $jsondata['refresh_token'];
 
-                    } else {
-                        
-                        //we can put some diagnostic info here if we wanted to
-                        return 'ERROR';
-                        
-                    }
-                } else {
-                    return 'ERROR';
-                    //we can put some diagnostic info here if we wanted to
+                    //now we need to update the settings
+                    //set the new values from the existing array
+                    $pluginSettings['access_token'] = $newAccessToken;
+                    //$pluginSettings['refresh_token'] = $newRefreshToken;
+
+                    //update the option
+                    update_option('wp_google_my_business_auto_publish_auth_settings', $pluginSettings);
                     
-                } 
+                    //set the transient
+                    //we will make this transient expire just before 60 minutes
+                    set_transient( 'wp_google_my_business_auto_publish_auth_settings',$newAccessToken,MINUTE_IN_SECONDS*45);
+                    
+                    //return the array
+                    return $newAccessToken;
 
-            }
-     
+                } else {
+                    
+                    //we can put some diagnostic info here if we wanted to
+                    return 'ERROR';
+                    
+                }
+            } else {
+                return 'ERROR';
+                //we can put some diagnostic info here if we wanted to
+                
+            } 
+
+        }
+    
     }
     
 }
@@ -1004,7 +966,7 @@ function wp_google_my_business_auto_publish_get_access_token() {
 *
 * Function share post on google
 */
-function wp_google_my_business_auto_publish_send_to_google ($new_status, $old_status, $post) {
+function wp_google_my_business_auto_publish_send_to_google($new_status, $old_status, $post) {
 
     //if the old status isn't published and the new statusis carry out the share to google
     if ('publish' === $new_status) {
@@ -1050,17 +1012,17 @@ add_action( 'transition_post_status', 'wp_google_my_business_auto_publish_send_t
 */
 function wp_google_my_business_auto_publish_send_to_google_common($postID){
 
-
     //get options
     $options = get_option( 'wp_google_my_business_auto_publish_settings' );
     
     //create an associative array to be used for shortcode replacement    
-    $variables = array("post_title"=>html_entity_decode(get_the_title($postID)),
-                       "post_excerpt"=>get_the_excerpt($postID),
-                       "post_content"=>preg_replace("~(?:\[/?)[^/\]]+/?\]~s", '',strip_tags(get_post_field('post_content',$postID))),
-                       "post_author"=>get_the_author_meta('display_name',get_post_field('post_author',$postID)),
-                       "website_title"=>html_entity_decode(get_bloginfo('name'))
-                      );    
+    $variables = array(
+        "post_title" => html_entity_decode(get_the_title($postID)),
+        "post_excerpt" => get_the_excerpt($postID),
+        "post_content" => preg_replace("~(?:\[/?)[^/\]]+/?\]~s", '',strip_tags(get_post_field('post_content',$postID))),
+        "post_author" => get_the_author_meta('display_name',get_post_field('post_author',$postID)),
+        "website_title" => html_entity_decode(get_bloginfo('name'))
+    );    
 
     //if the custom comment has been blanked out try getting the default message otherwise get the custom comment
     if(strlen(get_post_meta($postID, '_custom_google_share_message', true ))<1) {
@@ -1086,11 +1048,8 @@ function wp_google_my_business_auto_publish_send_to_google_common($postID){
         $actionType = 'LEARN_MORE';
     }
     
-    
-
     $eventEnabled = get_post_meta($postID, '_make_an_event', true );
 
-    
     if($eventEnabled !== "yes"){
         //its a standard post
         $topicType = 'STANDARD';
@@ -1098,8 +1057,6 @@ function wp_google_my_business_auto_publish_send_to_google_common($postID){
         $topicType = 'EVENT';    
     }
     
-
-
     //do actual API call
     // Create JSON body
     $json = array(
@@ -1115,7 +1072,6 @@ function wp_google_my_business_auto_publish_send_to_google_common($postID){
 
     //check to see if there's a post thumbnail
     if(has_post_thumbnail($postID)){
-
 
         if(get_the_post_thumbnail_url($postID, 'full') !== false){
             $thumbnailUrl = get_the_post_thumbnail_url($postID, 'full');
@@ -1147,8 +1103,6 @@ function wp_google_my_business_auto_publish_send_to_google_common($postID){
         }
     }
     
-
-    
     //check to see if event
     if($eventEnabled == "yes"){
         
@@ -1177,41 +1131,32 @@ function wp_google_my_business_auto_publish_send_to_google_common($postID){
         
         
         $json['event'] = array('title'=>$eventTitle,'schedule'=> array('startDate'=>array('year'=>$startDateYear,'month'=>$startDateMonth,'day'=>$startDateDay), 'startTime'=>array('hours'=>$startDateHours,'minutes'=>$startDateMinutes),'endDate'=>array('year'=>$endDateYear,'month'=>$endDateMonth,'day'=>$endDateDay), 'endTime'=>array('hours'=>$endDateHours,'minutes'=>$endDateMinutes)));   
-        
-
+ 
     }
         
-
-
     //encode the array 
     $json = json_encode($json);
     
     //get locations we need to share to
-
     if(metadata_exists('post', $postID, '_location_selection_google')){
-        
         $locationsToShareTo = get_post_meta($postID, '_location_selection_google', true ); 
     } else {
         $locationsToShareTo = $options['wp_google_my_business_auto_publish_default_locations'];
     }
 
-    
     $locationsToShareToAsArray = explode(",",$locationsToShareTo);
     
     //if the array is empty return back the number
     //$countOfItemsInArray = count($locationsToShareToAsArray)-1;
-
     //return $countOfItemsInArray.' '.$locationsToShareTo;
 
     if(strlen($locationsToShareTo)<1){
         return "no profile";
     }
 
-
     //used to get location name
     $locationData = wp_google_my_business_auto_publish_get_specific_location();
     
-
     //create an array which will hold statuses
     $returnStatuses = array();
     
@@ -1230,8 +1175,6 @@ function wp_google_my_business_auto_publish_send_to_google_common($postID){
 
         if ( ! is_wp_error( $response ) ) {
 
-            
-
             //only save to log if successful
             if ( 200 == $status ) {
 
@@ -1243,9 +1186,6 @@ function wp_google_my_business_auto_publish_send_to_google_common($postID){
                 $dateTime = date(get_option('date_format').' '.get_option('time_format'),strtotime(get_option('gmt_offset').' hours'));    
 
                 $sharedUrl = sanitize_text_field($decodedBody['searchUrl']);
-
-                
-
 
                 //get the current time and create a link that goes to the post    
                 $googleResponse = '<a target="_blank" href="'.$sharedUrl.'">'.$dateTime.' ('.$locationData[$location].')</a>';   
@@ -1264,8 +1204,6 @@ function wp_google_my_business_auto_publish_send_to_google_common($postID){
                 } else {
                     update_post_meta($postID, '_sent_to_google',array($googleResponse));     
                 }   
-
-
 
                 //add the post meta which prevents the post being shared again
                 update_post_meta($postID, '_dont_share_post_google','yes');
@@ -1302,16 +1240,13 @@ function wp_google_my_business_auto_publish_send_to_google_common($postID){
 * This function shares a post to google by pressing the share to google button
 */
 function wp_google_my_business_auto_publish_send_to_google_instantly(){
-    
 
     //set php variables from ajax variables
     $postID = intval($_POST['postID']);
-    
 
     if ( ! current_user_can( 'edit_post', $postID ) ){
 		wp_die();
 	}
-    
 
     //call share method
     echo wp_google_my_business_auto_publish_send_to_google_common($postID);
@@ -1336,7 +1271,6 @@ function wp_google_my_business_auto_publish_update_meta_on_post(){
 		wp_die();
 	}
     
-    
     $updatedShareMessage = sanitize_text_field($_POST['updatedShareMessage']);
     $updatedButton = sanitize_text_field($_POST['updatedButton']);
     $updatedDontShareAction = sanitize_text_field($_POST['updatedDontShareAction']);
@@ -1346,7 +1280,6 @@ function wp_google_my_business_auto_publish_update_meta_on_post(){
     $eventStartDateTime = sanitize_text_field($_POST['eventStartDateTime']);
     $eventEndDateTime = sanitize_text_field($_POST['eventEndDateTime']);
     $locations = sanitize_text_field($_POST['locations']);
-
 
     update_post_meta($post, '_event_title',$eventTitle);
     update_post_meta($post, '_event_start_date_time',$eventStartDateTime);
@@ -1367,7 +1300,6 @@ function wp_google_my_business_auto_publish_update_meta_on_post(){
         delete_post_meta($post, '_make_an_event');    
     }
     
-
     echo "success";
     wp_die();
     
@@ -1380,8 +1312,9 @@ add_action( 'wp_ajax_update_google_post_meta', 'wp_google_my_business_auto_publi
 *
 * Function to prevent republishing post that has already been sent to Google by default
 */
-function wp_google_my_business_auto_publish_dont_republish($post_id,$post){
-if ( ! current_user_can( 'edit_post', $post_id ) ){
+function wp_google_my_business_auto_publish_dont_republish($post_id, $post){
+
+    if ( ! current_user_can( 'edit_post', $post_id ) ){
 		return;
 	}
     
@@ -1397,8 +1330,7 @@ add_action( 'save_post', 'wp_google_my_business_auto_publish_dont_republish',11,
 *
 * This function makes the above function only run the first time
 */
-function wp_google_my_business_auto_publish_remove_function_except_first_publish()
-{
+function wp_google_my_business_auto_publish_remove_function_except_first_publish(){
   remove_action('save_post','wp_google_my_business_auto_publish_dont_republish',11,2);
 }
 add_action('publish_to_publish','wp_google_my_business_auto_publish_remove_function_except_first_publish');
@@ -1468,16 +1400,11 @@ function wp_google_my_business_auto_publish_additional_posts_column_data( $colum
 
     case 'shared_on_google' :
     if(metadata_exists('post', $post->ID, '_sent_to_google')) {
-    foreach(array_reverse(get_post_meta($post->ID, '_sent_to_google', true )) as $share){
+        foreach(array_reverse(get_post_meta($post->ID, '_sent_to_google', true )) as $share){
             echo $share.'</br>';
-    }   
+        }   
     } else {
-       
         echo 'Not shared <a class="send-to-google" href="" data="'.$post->ID.'">Share now</a>';    
-                
-       //edit_post_link( 'share now', 'Not shared ', '', $post->ID, '');
-        
-        
     } 
       break;    
     }
@@ -1522,10 +1449,7 @@ function wp_google_my_business_auto_publish_post_now_to_google() {
     } else {
         $topicType = 'EVENT';    
     }
-    
-    
-    
-    
+
     //do actual API call
     // Create JSON body
     $json = array(
@@ -1533,7 +1457,6 @@ function wp_google_my_business_auto_publish_post_now_to_google() {
         'languageCode' => get_locale(),
         'summary' => $postContent,
     );
-    
     
     //check if we need to add a link
     if(strlen($postLink) > 7 && $postLink !== 'https://'){
@@ -1543,7 +1466,6 @@ function wp_google_my_business_auto_publish_post_now_to_google() {
         );      
     }
     
-
     //check to see if there's a post thumbnail
     if( strlen($postImage) > 7 && strpos($postImage, 'http') !== false){
 
@@ -1568,8 +1490,6 @@ function wp_google_my_business_auto_publish_post_now_to_google() {
 
 
     }
-    
-
     
     //check to see if event
     if($eventEnable == "true"){
@@ -1600,9 +1520,6 @@ function wp_google_my_business_auto_publish_post_now_to_google() {
 
     //encode the array 
     $json = json_encode($json);
-
-    //echo $json;
-    
     
     $responseMessage = '';
     
@@ -1619,8 +1536,6 @@ function wp_google_my_business_auto_publish_post_now_to_google() {
             ),
             'body' => $json,
         ));    
-
-
 
         //only save to log if successful
         if ( 200 == wp_remote_retrieve_response_code($response) ) {
@@ -1659,8 +1574,7 @@ function wp_google_my_business_auto_publish_delete_post() {
     $options = get_option( 'wp_google_my_business_auto_publish_settings' );
     
     //get the code field
-    $postID = $_POST['postID'];
-
+    $postID = intval($_POST['postID']);
 
     $response = wp_remote_request( 'https://mybusiness.googleapis.com/v4/'.$postID, array(
         'headers' => array(
@@ -1669,8 +1583,6 @@ function wp_google_my_business_auto_publish_delete_post() {
         'method' => 'DELETE',
     ));
 
-
-    
     //only save to log if successful
     if ( 200 == wp_remote_retrieve_response_code($response) ) {
         echo 'SUCCESS';
@@ -1679,8 +1591,6 @@ function wp_google_my_business_auto_publish_delete_post() {
         echo 'ERROR';
         wp_die();    
     }
-    
-
     
 }
 add_action( 'wp_ajax_delete_post_on_google', 'wp_google_my_business_auto_publish_delete_post' );
@@ -1695,7 +1605,6 @@ function wp_google_my_business_auto_publish_dismiss_welcome_message() {
     if (!current_user_can('manage_options')) {
         wp_die();    
     }
-    
     
 	//get options
     $options = get_option( 'wp_google_my_business_auto_publish_settings' );
@@ -1830,8 +1739,6 @@ function wp_google_my_business_auto_publish_get_specific_location() {
     $pluginSettings = get_option('wp_google_my_business_auto_publish_settings');
     $accountName = $pluginSettings['wp_google_my_business_auto_publish_account_selection'];
 
-    // var_dump($accountName);
-
     if($getLocations !== 'ERROR'){
         //turn locations data into retrievable data via an associative array
         $locationData = array();
@@ -1845,9 +1752,7 @@ function wp_google_my_business_auto_publish_get_specific_location() {
         return $locationData;
 
     }
-    
-    
-    
+ 
 }
 /**
 * 
@@ -1950,7 +1855,7 @@ add_action( 'wp_ajax_delete_transient', 'wp_google_my_business_auto_publish_dele
 *
 * function to create common form (used for both creating and editing posts)
 */
-function wp_google_my_business_auto_publish_create_edit_form($postContent,$postLink,$postAction,$postImage,$makeAnEvent,$eventName,$eventStart,$eventEnd) {
+function wp_google_my_business_auto_publish_create_edit_form($postContent, $postLink, $postAction, $postImage, $makeAnEvent, $eventName, $eventStart, $eventEnd) {
     
     $html = '';
     
@@ -1958,7 +1863,7 @@ function wp_google_my_business_auto_publish_create_edit_form($postContent,$postL
     $html .= '<p class="google-post-field">';
     $html .= '<label>'.__('Post Content', 'wp-google_business-auto_publish').'</label>';
     
-    $html .= '<textarea maxlength="1500" style="width: 100%;" id="post-content" rows="6">'.$postContent.'</textarea>';
+    $html .= '<textarea maxlength="1500" style="width: 100%;" id="post-content" rows="6">'.esc_textarea($postContent).'</textarea>';
     
     $html .= '<span class="textarea-counter"><span class="counter-number">0</span>/1500</span>';
     
@@ -1969,7 +1874,7 @@ function wp_google_my_business_auto_publish_create_edit_form($postContent,$postL
     $html .= '<p class="google-post-field">';
     $html .= '<label>'.__('Post Link', 'wp-google_business-auto_publish').'</label>';
     
-    $html .= '<input type="text" id="post-link" value="'.$postLink.'">';
+    $html .= '<input type="text" id="post-link" value="'.esc_url($postLink).'">';
         
     $html .= '</p>';
     
@@ -2001,7 +1906,7 @@ function wp_google_my_business_auto_publish_create_edit_form($postContent,$postL
     $html .= '<p class="google-post-field">';
     $html .= '<label>'.__('Post Image', 'wp-google_business-auto_publish').'</label>';
     
-    $html .= '<input type="text" id="post-image" value="'.$postImage.'"> <button type="button" name="upload-btn" id="upload-btn" class="button-secondary"><i class="fa fa-picture-o" aria-hidden="true"></i> '.__('Upload Image', 'wp-google_business-auto_publish').'</button>';
+    $html .= '<input type="text" id="post-image" value="'.esc_html($postImage).'"> <button type="button" name="upload-btn" id="upload-btn" class="button-secondary"><i class="fa fa-picture-o" aria-hidden="true"></i> '.__('Upload Image', 'wp-google_business-auto_publish').'</button>';
     
     if($postImage == ''){
         $postImageStyle = 'display: none;';
@@ -2009,7 +1914,7 @@ function wp_google_my_business_auto_publish_create_edit_form($postContent,$postL
         $postImageStyle = '';     
     }
     
-    $html .= '<img id="imagePreview" style="'.$postImageStyle.' margin-top: 10px; object-fit: cover; border-radius: 4px !important;"  src="'.$postImage.'" class="avatar avatar-96 photo" height="96" width="96">';
+    $html .= '<img id="imagePreview" style="'.$postImageStyle.' margin-top: 10px; object-fit: cover; border-radius: 4px !important;"  src="'.esc_html($postImage).'" class="avatar avatar-96 photo" height="96" width="96">';
         
     $html .= '</p>';    
                         
@@ -2033,7 +1938,7 @@ function wp_google_my_business_auto_publish_create_edit_form($postContent,$postL
     $html .= '<p class="google-post-field event-option">';
     $html .= '<label>'.__('Event Name', 'wp-google_business-auto_publish').'</label>';
     
-    $html .= '<input type="text" id="event-name" value="'.$eventName.'">';
+    $html .= '<input type="text" id="event-name" value="'.esc_attr($eventName).'">';
         
     $html .= '</p>';
     
@@ -2041,7 +1946,7 @@ function wp_google_my_business_auto_publish_create_edit_form($postContent,$postL
     $html .= '<p class="google-post-field event-option">';
     $html .= '<label>'.__('Event Start Date/Time', 'wp-google_business-auto_publish').'</label>';
     
-    $html .= '<input type="text" id="event-start" value="'.$eventStart.'" class="date-time-input">';
+    $html .= '<input type="text" id="event-start" value="'.esc_attr($eventStart).'" class="date-time-input">';
         
     $html .= '</p>';
     
@@ -2049,7 +1954,7 @@ function wp_google_my_business_auto_publish_create_edit_form($postContent,$postL
     $html .= '<p class="google-post-field event-option">';
     $html .= '<label>'.__('Event End Date/Time', 'wp-google_business-auto_publish').'</label>';
     
-    $html .= '<input type="text" id="event-end" value="'.$eventEnd.'" class="date-time-input">';
+    $html .= '<input type="text" id="event-end" value="'.esc_attr($eventEnd).'" class="date-time-input">';
         
     $html .= '</p>';
 
@@ -2077,7 +1982,7 @@ function wp_google_my_business_auto_publish_get_post_form() {
     $eventStart = sanitize_text_field($_POST['eventStart']);
     $eventEnd = sanitize_text_field($_POST['eventEnd']);
 
-    echo wp_google_my_business_auto_publish_create_edit_form($postContent,$postLink,$postAction,$postImage,$makeAnEvent,$eventName,$eventStart,$eventEnd);
+    echo wp_google_my_business_auto_publish_create_edit_form($postContent, $postLink, $postAction, $postImage, $makeAnEvent, $eventName, $eventStart, $eventEnd);
     
     wp_die();    
     
@@ -2095,7 +2000,7 @@ function wp_google_my_business_auto_publish_update_google_post() {
         wp_die();    
     }
     
-    $postID = sanitize_text_field($_POST['postID']);
+    $postID = intval($_POST['postID']);
     $postContent = sanitize_text_field($_POST['postContent']);
     $postLink = sanitize_text_field($_POST['postLink']);
     $postAction = sanitize_text_field($_POST['postAction']);
@@ -2271,8 +2176,7 @@ function wp_google_my_business_auto_publish_render_location_list_items($selected
             $iconClass = 'fa-times-circle-o';
         }
 
-
-        $html .= '<li title="'.$locationName.'" class="location-list-item-small '.$listClass.'" data="'.$locationId.'">';
+        $html .= '<li title="'.esc_attr($locationName).'" class="location-list-item-small '.$listClass.'" data="'.esc_attr($locationId).'">';
 
 
             //image
@@ -2280,7 +2184,7 @@ function wp_google_my_business_auto_publish_render_location_list_items($selected
             if(is_array($getLocationImages)){
                 if(array_key_exists($locationId,$getLocationImages)){
                     $locationImage = $getLocationImages[$locationId]; 
-                    $html .= '<img src="'.$locationImage.'" class="location-image" height="20" width="20">';
+                    $html .= '<img src="'.esc_url($locationImage).'" class="location-image" height="20" width="20">';
                 }
             }
             
@@ -2289,24 +2193,19 @@ function wp_google_my_business_auto_publish_render_location_list_items($selected
             $html .= '<div class="location-information">';
 
                 //name
-                $html .= '<span class="location-name">'.$locationName.'</span>';
+                $html .= '<span class="location-name">'.esc_html($locationName).'</span>';
 
             $html .= '</div>';
 
             //render appropriate icon
-            $html .= '<i class="location-selected-icon fa '.$iconClass.'" aria-hidden="true"></i>';
+            $html .= '<i class="location-selected-icon fa '.esc_attr($iconClass).'" aria-hidden="true"></i>';
 
 
         $html .= '</li>';
         
     }
     
-
-    
     return $html;
-    
-    
-    
 }
 /**
 * 
@@ -2384,25 +2283,24 @@ function wp_google_my_business_auto_publish_update_shortcode(){
     }
 
     //set php variables from ajax variables
-
-    $location = $_POST['location'];
-    $type = $_POST['type'];
+    $location = sanitize_text_field($_POST['location']);
+    $type = sanitize_text_field($_POST['type']);
     $minimumStars = intval($_POST['minimumStars']);
-    $sortBy = $_POST['sortBy'];
-    $sortOrder = $_POST['sortOrder'];
+    $sortBy = sanitize_text_field($_POST['sortBy']);
+    $sortOrder = sanitize_text_field($_POST['sortOrder']);
     $reviewAmount = intval($_POST['reviewAmount']);
     $slidesPage = intval($_POST['slidesPage']);
     $slidesScroll = intval($_POST['slidesScroll']);
-    $autoplay = $_POST['autoplay'];
+    $autoplay = sanitize_text_field($_POST['autoplay']);
     $speed = intval($_POST['speed']);
-    $transition = $_POST['transition'];
-    $readMore = $_POST['readMore'];
-    $showStars = $_POST['showStars'];
-    $showDate = $_POST['showDate'];
-    $showQuotes = $_POST['showQuotes'];
+    $transition = sanitize_text_field($_POST['transition']);
+    $readMore = sanitize_text_field($_POST['readMore']);
+    $showStars = sanitize_text_field($_POST['showStars']);
+    $showDate = sanitize_text_field($_POST['showDate']);
+    $showQuotes = sanitize_text_field($_POST['showQuotes']);
 
     //return success
-    echo wp_google_my_business_auto_publish_review_shortcode_content($location,$type,$minimumStars,$sortBy,$sortOrder,$reviewAmount,$slidesPage,$slidesScroll,$autoplay,$speed,$transition,$readMore,$showStars,$showDate,$showQuotes);
+    echo wp_google_my_business_auto_publish_review_shortcode_content($location, $type, $minimumStars, $sortBy, $sortOrder, $reviewAmount, $slidesPage, $slidesScroll, $autoplay, $speed, $transition, $readMore, $showStars, $showDate, $showQuotes);
 
     wp_die(); // this is required to terminate immediately and return a proper response
     

@@ -153,17 +153,6 @@ function wp_google_my_business_auto_publish_settings_init() {
 		'wp_google_my_business_auto_publish_review_options' 
 	);
     
-
-    
-    
-
-    
-    
-    
-    
-    
-    
-
 }
 
 /**
@@ -179,8 +168,7 @@ function wp_google_my_business_auto_publish_settings_connect_callback(){
     echo '<tr class="google_business_settings_row" valign="top">
         <td scope="row" colspan="2">';
     
-    echo '<a style="margin-top:20px;" href="https://accounts.google.com/o/oauth2/v2/auth?scope=https://www.googleapis.com/auth/plus.business.manage&access_type=offline&include_granted_scopes=true&state='.$adminUrl.'&redirect_uri=https://northernbeacheswebsites.com.au/redirectgoogle/&response_type=code&client_id=979275334189-mqphf6kpvpji9km7i6pm0sq5ddvfoa60.apps.googleusercontent.com&prompt=consent" id="gmb-authentication" class="button-secondary"><i style="color: #4a8af4;" class="fa fa-google" aria-hidden="true"></i> '.__('Connect with Google My Business', 'wp-google-my-business-auto-publish' ).'</a>';
-    
+    echo '<a style="margin-top:20px;" href="https://accounts.google.com/o/oauth2/v2/auth?scope=https://www.googleapis.com/auth/plus.business.manage&access_type=offline&include_granted_scopes=true&state='.esc_url($adminUrl).'&redirect_uri=https://northernbeacheswebsites.com.au/redirectgoogle/&response_type=code&client_id=979275334189-mqphf6kpvpji9km7i6pm0sq5ddvfoa60.apps.googleusercontent.com&prompt=consent" id="gmb-authentication" class="button-secondary"><i style="color: #4a8af4;" class="fa fa-google" aria-hidden="true"></i> '.__('Connect with Google My Business', 'wp-google-my-business-auto-publish' ).'</a>';
     
     echo '</td></tr>';
     
@@ -224,19 +212,19 @@ function wp_google_my_business_auto_publish_location_select_callback(){
         
         if(!isset($accountName)){
         
-        ?>
-        <tr class="google_business_settings_row" valign="top">
-            <td scope="row" colspan="2">
-                <div class="inside">
-                    
-                    
-                    <div style="font-weight: 600;" class="notice notice-info inline">
-                        <p><?php _e( 'Please make sure you select an account first.', 'wp-google-my-business-auto-publish' ); ?></p>
+            ?>
+            <tr class="google_business_settings_row" valign="top">
+                <td scope="row" colspan="2">
+                    <div class="inside">
+                        
+                        
+                        <div style="font-weight: 600;" class="notice notice-info inline">
+                            <p><?php _e( 'Please make sure you select an account first.', 'wp-google-my-business-auto-publish' ); ?></p>
+                        </div>
                     </div>
-                </div>
-            </td>
-        </tr>
-        <?php
+                </td>
+            </tr>
+            <?php
             
         }
     }
@@ -245,7 +233,6 @@ function wp_google_my_business_auto_publish_location_select_callback(){
 
 
 function wp_google_my_business_auto_publish_review_options_callback(){
-    
 
     ?>
     <tr class="google_business_settings_row" valign="top">
@@ -258,18 +245,18 @@ function wp_google_my_business_auto_publish_review_options_callback(){
             <?php
 
                 //types boolean, select, number, checkbox
-                function wp_google_my_business_auto_publish_shortcode_builder_select($class,$default,$values){
+                function wp_google_my_business_auto_publish_shortcode_builder_select($class, $default, $values){
                     
-                    $html = '<select class="'.$class.'">';
+                    $html = '<select class="'.esc_attr($class).'">';
 
-                        foreach($values as $key=>$value){
+                        foreach($values as $key => $value){
                             
                             if($key == $default){
                                 $selected = 'selected="selected"';       
                             } else {
                                 $selected = '';    
                             }
-                            $html .= '<option value="'.$key.'" '.$selected.'>'.$value.'</option>';
+                            $html .= '<option value="'.esc_attr($key).'" '.$selected.'>'.esc_html($value).'</option>';
                         }
 
                     $html .= '</select>';
@@ -280,7 +267,7 @@ function wp_google_my_business_auto_publish_review_options_callback(){
 
                 function wp_google_my_business_auto_publish_shortcode_builder_number($class,$default,$min,$max){
                     
-                    $html = '<input class="'.$class.'" type="number" min="'.$min.'" max="'.$max.'" value="'.$default.'">';
+                    $html = '<input class="'.esc_attr($class).'" type="number" min="'.intval($min).'" max="'.intval($max).'" value="'.esc_attr($default).'">';
 
                     return $html; 
 
@@ -294,298 +281,283 @@ function wp_google_my_business_auto_publish_review_options_callback(){
                         $checked = '';    
                     }
 
-                    $html = '<input class="'.$class.'" type="checkbox" '.$checked .'>';
+                    $html = '<input class="'.esc_attr($class).'" type="checkbox" '.$checked .'>';
                     return $html; 
 
                 }
 
-
-
-
-
-
-
-
-                
-                
-
                 $html = '';
                 $html .= '<table>';
 
+                    // 'location' => '', 
+                    $options = get_option('wp_google_my_business_auto_publish_settings');
+                    $enabledLocations = $options['wp_google_my_business_auto_publish_location_selection'];
+                    $locationNames = wp_google_my_business_auto_publish_get_specific_location();
 
+                    // var_dump($locationNames);
+                    
+                    $html .= '<tr>';
 
-                // 'location' => '', 
-                $options = get_option('wp_google_my_business_auto_publish_settings');
-                $enabledLocations = $options['wp_google_my_business_auto_publish_location_selection'];
-                $locationNames = wp_google_my_business_auto_publish_get_specific_location();
+                        $html .= '<td class="label">';
+                            $html .= '<label>'.__('Select Location', 'wp-google_business-auto_publish' ).'</label>';
+                        $html .= '</td>';
 
-                // var_dump($locationNames);
-                
-                $html .= '<tr>';
-
-                $html .= '<td class="label">';
-                $html .= '<label>'.__('Select Location', 'wp-google_business-auto_publish' ).'</label>';
-                $html .= '</td>';
-
-                $html .= '<td class="options">';
-                
-                // var_dump($enabledLocations);
-
-                if(isset($enabledLocations)){
-                    $locationValues = array();
-                    $enabledLocationsAsArray = explode(",",$enabledLocations);
-                    foreach($enabledLocationsAsArray as $location){
+                        $html .= '<td class="options">';
                         
-                        $locationValues[$location] = $locationNames[$location];
+                        // var_dump($enabledLocations);
 
-                    } 
+                        if(isset($enabledLocations)){
+                            $locationValues = array();
+                            $enabledLocationsAsArray = explode(",",$enabledLocations);
+                            foreach($enabledLocationsAsArray as $location){
+                                
+                                $locationValues[$location] = $locationNames[$location];
 
-                    $html .= wp_google_my_business_auto_publish_shortcode_builder_select('location','',$locationValues); 
+                            } 
 
-                }  
-                
-                $html .= '</td>';
+                            $html .= wp_google_my_business_auto_publish_shortcode_builder_select('location','',$locationValues); 
 
-                $html .= '</tr>';
+                        }  
+                        
+                        $html .= '</td>';
 
-                
+                    $html .= '</tr>';
 
-                
-                
+                    
 
-                // 'type' => 'slider', //also accepts grid 
-                $html .= '<tr>';
+                    
+                    
 
-                $html .= '<td class="label">';
-                $html .= '<label>'.__('Type', 'wp-google_business-auto_publish' ).'</label>';
-                $html .= '</td>';
+                    // 'type' => 'slider', //also accepts grid 
+                    $html .= '<tr>';
 
-                $html .= '<td class="options">';
-                $html .= wp_google_my_business_auto_publish_shortcode_builder_select('type','slider',array('slider'=>'Slider','grid'=>'Grid')); 
-                $html .= '</td>';
+                        $html .= '<td class="label">';
+                            $html .= '<label>'.__('Type', 'wp-google_business-auto_publish' ).'</label>';
+                        $html .= '</td>';
 
-                $html .= '</tr>';
+                        $html .= '<td class="options">';
+                            $html .= wp_google_my_business_auto_publish_shortcode_builder_select('type','slider',array('slider'=>'Slider','grid'=>'Grid')); 
+                        $html .= '</td>';
 
+                    $html .= '</tr>';
 
-                
-                
 
-                // 'minimum-stars' => 5,
-                $html .= '<tr>';
+                    
+                    
 
-                $html .= '<td class="label">';
-                $html .= '<label>'.__('Minimum Stars', 'wp-google_business-auto_publish' ).'</label>';
-                $html .= '</td>';
+                    // 'minimum-stars' => 5,
+                    $html .= '<tr>';
 
-                $html .= '<td class="options">';
-                $html .= wp_google_my_business_auto_publish_shortcode_builder_number('minimum-stars','5','1','5');
-                $html .= '</td>';
+                        $html .= '<td class="label">';
+                            $html .= '<label>'.__('Minimum Stars', 'wp-google_business-auto_publish' ).'</label>';
+                        $html .= '</td>';
 
-                $html .= '</tr>';
+                        $html .= '<td class="options">';
+                            $html .= wp_google_my_business_auto_publish_shortcode_builder_number('minimum-stars','5','1','5');
+                        $html .= '</td>';
 
-                
-                
+                    $html .= '</tr>';
 
-                // 'sort-by' => 'date', //also accepts random and stars
-                $html .= '<tr>';
+                    
+                    
 
-                $html .= '<td class="label">';
-                $html .= '<label>'.__('Sort By', 'wp-google_business-auto_publish' ).'</label>';
-                $html .= '</td>';
+                    // 'sort-by' => 'date', //also accepts random and stars
+                    $html .= '<tr>';
 
-                $html .= '<td class="options">';
-                $html .= wp_google_my_business_auto_publish_shortcode_builder_select('sort-by','date',array('date'=>'Date','random'=>'Random','stars'=>'Stars')); 
-                $html .= '</td>';
+                        $html .= '<td class="label">';
+                         $html .= '<label>'.__('Sort By', 'wp-google_business-auto_publish' ).'</label>';
+                        $html .= '</td>';
 
-                $html .= '</tr>';
+                        $html .= '<td class="options">';
+                            $html .= wp_google_my_business_auto_publish_shortcode_builder_select('sort-by','date',array('date'=>'Date','random'=>'Random','stars'=>'Stars')); 
+                        $html .= '</td>';
 
-                
-                
+                    $html .= '</tr>';
 
-                // 'sort-order' => 'desc', //also accepts asc
-                $html .= '<tr>';
+                    
+                    
 
-                $html .= '<td class="label">';
-                $html .= '<label>'.__('Sort Order', 'wp-google_business-auto_publish' ).'</label>';
-                $html .= '</td>';
+                    // 'sort-order' => 'desc', //also accepts asc
+                    $html .= '<tr>';
 
-                $html .= '<td class="options">';
-                $html .= wp_google_my_business_auto_publish_shortcode_builder_select('sort-order','desc',array('desc'=>'Descending','asc'=>'Ascending'));
-                $html .= '</td>';
+                        $html .= '<td class="label">';
+                            $html .= '<label>'.__('Sort Order', 'wp-google_business-auto_publish' ).'</label>';
+                        $html .= '</td>';
 
-                $html .= '</tr>';
+                        $html .= '<td class="options">';
+                            $html .= wp_google_my_business_auto_publish_shortcode_builder_select('sort-order','desc',array('desc'=>'Descending','asc'=>'Ascending'));
+                        $html .= '</td>';
 
+                    $html .= '</tr>';
 
-                
-                
 
-                // 'review-amount' => 200,
-                $html .= '<tr>';
+                    
+                    
 
-                $html .= '<td class="label">';
-                $html .= '<label>'.__('Amount of Reviews', 'wp-google_business-auto_publish' ).'</label>';
-                $html .= '</td>';
+                    // 'review-amount' => 200,
+                    $html .= '<tr>';
 
-                $html .= '<td class="options">';
-                $html .= wp_google_my_business_auto_publish_shortcode_builder_number('review-amount','200','1','200');
-                $html .= '</td>';
+                        $html .= '<td class="label">';
+                            $html .= '<label>'.__('Amount of Reviews', 'wp-google_business-auto_publish' ).'</label>';
+                        $html .= '</td>';
 
-                $html .= '</tr>';
+                        $html .= '<td class="options">';
+                            $html .= wp_google_my_business_auto_publish_shortcode_builder_number('review-amount','200','1','200');
+                        $html .= '</td>';
 
-                
-                
+                    $html .= '</tr>';
 
-                // 'slides-page' => 1, 
-                $html .= '<tr>';
+                    
+                    
 
-                $html .= '<td class="label">';
-                $html .= '<label>'.__('Visible Slides', 'wp-google_business-auto_publish' ).'</label>';
-                $html .= '</td>';
+                    // 'slides-page' => 1, 
+                    $html .= '<tr>';
 
-                $html .= '<td class="options">';
-                $html .= wp_google_my_business_auto_publish_shortcode_builder_number('slides-page','1','1','12');
-                $html .= '</td>';
+                        $html .= '<td class="label">';
+                            $html .= '<label>'.__('Visible Slides', 'wp-google_business-auto_publish' ).'</label>';
+                        $html .= '</td>';
 
-                $html .= '</tr>';
+                        $html .= '<td class="options">';
+                            $html .= wp_google_my_business_auto_publish_shortcode_builder_number('slides-page','1','1','12');
+                        $html .= '</td>';
 
-                
-                
+                    $html .= '</tr>';
 
-                // 'slides-scroll' => 1, 
-                $html .= '<tr>';
+                    
+                    
 
-                $html .= '<td class="label">';
-                $html .= '<label>'.__('Slides to Scroll', 'wp-google_business-auto_publish' ).'</label>';
-                $html .= '</td>';
+                    // 'slides-scroll' => 1, 
+                    $html .= '<tr>';
 
-                $html .= '<td class="options">';
-                $html .= wp_google_my_business_auto_publish_shortcode_builder_number('slides-scroll','1','1','12');
-                $html .= '</td>';
+                        $html .= '<td class="label">';
+                            $html .= '<label>'.__('Slides to Scroll', 'wp-google_business-auto_publish' ).'</label>';
+                        $html .= '</td>';
 
-                $html .= '</tr>';
+                        $html .= '<td class="options">';
+                            $html .= wp_google_my_business_auto_publish_shortcode_builder_number('slides-scroll','1','1','12');
+                        $html .= '</td>';
 
-                
-                
+                    $html .= '</tr>';
 
+                    
+                    
 
-                // 'autoplay' => 'false', //also accepts true 
-                $html .= '<tr>';
 
-                $html .= '<td class="label">';
-                $html .= '<label>'.__('Autoplay', 'wp-google_business-auto_publish' ).'</label>';
-                $html .= '</td>';
+                    // 'autoplay' => 'false', //also accepts true 
+                    $html .= '<tr>';
 
-                $html .= '<td class="options">';
-                $html .= wp_google_my_business_auto_publish_shortcode_builder_checkbox('autoplay','');
-                $html .= '</td>';
+                        $html .= '<td class="label">';
+                            $html .= '<label>'.__('Autoplay', 'wp-google_business-auto_publish' ).'</label>';
+                        $html .= '</td>';
 
-                $html .= '</tr>';
+                        $html .= '<td class="options">';
+                            $html .= wp_google_my_business_auto_publish_shortcode_builder_checkbox('autoplay','');
+                        $html .= '</td>';
 
-                
-                
-                
-                // 'speed' => 5000,
-                $html .= '<tr>';
+                    $html .= '</tr>';
 
-                $html .= '<td class="label">';
-                $html .= '<label>'.__('Slide Autoplay Speed (Milliseconds)', 'wp-google_business-auto_publish' ).'</label>';
-                $html .= '</td>';
+                    
+                    
+                    
+                    // 'speed' => 5000,
+                    $html .= '<tr>';
 
-                $html .= '<td class="options">';
-                $html .= wp_google_my_business_auto_publish_shortcode_builder_number('speed','5000','1','60000');
-                $html .= '</td>';
+                        $html .= '<td class="label">';
+                            $html .= '<label>'.__('Slide Autoplay Speed (Milliseconds)', 'wp-google_business-auto_publish' ).'</label>';
+                        $html .= '</td>';
 
-                $html .= '</tr>';
+                        $html .= '<td class="options">';
+                            $html .= wp_google_my_business_auto_publish_shortcode_builder_number('speed','5000','1','60000');
+                        $html .= '</td>';
 
-                
-                
+                    $html .= '</tr>';
 
-                // 'transition' => 'slide', //also accepts fade
-                $html .= '<tr>';
+                    
+                    
 
-                $html .= '<td class="label">';
-                $html .= '<label>'.__('Slide Transition', 'wp-google_business-auto_publish' ).'</label>';
-                $html .= '</td>';
+                    // 'transition' => 'slide', //also accepts fade
+                    $html .= '<tr>';
 
-                $html .= '<td class="options">';
-                $html .= wp_google_my_business_auto_publish_shortcode_builder_select('transition','slide',array('slide'=>'Slide','fade'=>'Fade'));
-                $html .= '</td>';
+                        $html .= '<td class="label">';
+                            $html .= '<label>'.__('Slide Transition', 'wp-google_business-auto_publish' ).'</label>';
+                        $html .= '</td>';
 
-                $html .= '</tr>';
+                        $html .= '<td class="options">';
+                            $html .= wp_google_my_business_auto_publish_shortcode_builder_select('transition','slide',array('slide'=>'Slide','fade'=>'Fade'));
+                        $html .= '</td>';
 
+                    $html .= '</tr>';
 
-                
-                
 
-                // 'read-more' => 'true', //also accepts false 
-                $html .= '<tr>';
+                    
+                    
 
-                $html .= '<td class="label">';
-                $html .= '<label>'.__('Read More', 'wp-google_business-auto_publish' ).'</label>';
-                $html .= '</td>';
+                    // 'read-more' => 'true', //also accepts false 
+                    $html .= '<tr>';
 
-                $html .= '<td class="options">';
-                $html .= wp_google_my_business_auto_publish_shortcode_builder_checkbox('read-more','');
-                $html .= '</td>';
+                        $html .= '<td class="label">';
+                            $html .= '<label>'.__('Read More', 'wp-google_business-auto_publish' ).'</label>';
+                        $html .= '</td>';
 
-                $html .= '</tr>';
+                        $html .= '<td class="options">';
+                            $html .= wp_google_my_business_auto_publish_shortcode_builder_checkbox('read-more','');
+                        $html .= '</td>';
 
-                
-                
+                    $html .= '</tr>';
 
-                // 'show-stars' => 'true', //also accepts false 
-                $html .= '<tr>';
+                    
+                    
 
-                $html .= '<td class="label">';
-                $html .= '<label>'.__('Show Stars', 'wp-google_business-auto_publish' ).'</label>';
-                $html .= '</td>';
+                    // 'show-stars' => 'true', //also accepts false 
+                    $html .= '<tr>';
 
-                $html .= '<td class="options">';
-                $html .= wp_google_my_business_auto_publish_shortcode_builder_checkbox('show-stars','checked');
-                $html .= '</td>';
+                        $html .= '<td class="label">';
+                            $html .= '<label>'.__('Show Stars', 'wp-google_business-auto_publish' ).'</label>';
+                        $html .= '</td>';
 
-                $html .= '</tr>';
+                        $html .= '<td class="options">';
+                            $html .= wp_google_my_business_auto_publish_shortcode_builder_checkbox('show-stars','checked');
+                        $html .= '</td>';
 
-                
-                
+                    $html .= '</tr>';
 
-                // 'show-date' => 'true', //also accepts false 
-                $html .= '<tr>';
+                    
+                    
 
-                $html .= '<td class="label">';
-                $html .= '<label>'.__('Show Date', 'wp-google_business-auto_publish' ).'</label>';
-                $html .= '</td>';
+                    // 'show-date' => 'true', //also accepts false 
+                    $html .= '<tr>';
 
-                $html .= '<td class="options">';
-                $html .= wp_google_my_business_auto_publish_shortcode_builder_checkbox('show-date','checked');
-                $html .= '</td>';
+                        $html .= '<td class="label">';
+                            $html .= '<label>'.__('Show Date', 'wp-google_business-auto_publish' ).'</label>';
+                        $html .= '</td>';
 
-                $html .= '</tr>';
+                        $html .= '<td class="options">';
+                            $html .= wp_google_my_business_auto_publish_shortcode_builder_checkbox('show-date','checked');
+                        $html .= '</td>';
 
+                    $html .= '</tr>';
 
-                
-                
 
-                // 'show-quotes' => 'true', //also accepts false 
-                $html .= '<tr>';
+                    
+                    
 
-                $html .= '<td class="label">';
-                $html .= '<label>'.__('Show Quote Symbols', 'wp-google_business-auto_publish' ).'</label>';
-                $html .= '</td>';
+                    // 'show-quotes' => 'true', //also accepts false 
+                    $html .= '<tr>';
 
-                $html .= '<td class="options">';
-                $html .= wp_google_my_business_auto_publish_shortcode_builder_checkbox('show-quotes','checked');
-                $html .= '</td>';
+                        $html .= '<td class="label">';
+                            $html .= '<label>'.__('Show Quote Symbols', 'wp-google_business-auto_publish' ).'</label>';
+                        $html .= '</td>';
 
-                $html .= '</tr>';
+                        $html .= '<td class="options">';
+                            $html .= wp_google_my_business_auto_publish_shortcode_builder_checkbox('show-quotes','checked');
+                        $html .= '</td>';
 
-                
+                    $html .= '</tr>';
 
                 $html .= '</table>';
                 
 
-
-                echo $html;
+                echo $html; //please note data has been escaped in the building of the the HTML variable. 
 
             
             ?>
@@ -729,7 +701,7 @@ function wp_google_my_business_auto_publish_location_selection_render() {
                     }
     
                     
-                    $html .= '<li class="location-list-item '.$listClass.'" data="'.$locationId.'">';
+                    $html .= '<li class="location-list-item '.esc_attr($listClass).'" data="'.esc_attr($locationId).'">';
                     
                         //image 
                         //only do image if image exists
@@ -745,18 +717,18 @@ function wp_google_my_business_auto_publish_location_selection_render() {
                         $html .= '<div class="location-information">';
                         
                             //name
-                            $html .= '<span class="location-name">'.$locationName.'</span>';
+                            $html .= '<span class="location-name">'.esc_html($locationName).'</span>';
 
                             //address
                             // $html .= '<span class="location-address">'.$locationAddress.'</span>';
 
                             //description
-                            $html .= '<span class="location-address">'.$description.'</span>';
+                            $html .= '<span class="location-address">'.esc_html($description).'</span>';
 
                         $html .= '</div>';
                     
                         //render appropriate icon
-                        $html .= '<i class="location-selected-icon fa '.$iconClass.'" aria-hidden="true"></i>';
+                        $html .= '<i class="location-selected-icon fa '.esc_attr($iconClass).'" aria-hidden="true"></i>';
                         
                     
                     $html .= '</li>';
@@ -767,7 +739,7 @@ function wp_google_my_business_auto_publish_location_selection_render() {
             $html .= '</ul>';
             $html .= '</div></td></tr>';
             
-            echo $html;
+            echo $html; //please note data has been escaped in the building of the the HTML variable. 
             
         }    
 
@@ -812,7 +784,7 @@ function wp_google_my_business_auto_publish_hide_reviews_render() {
             </div>';
 
     foreach($enabledLocationsAsArray as $location){
-        $html .= '<h3 style="margin-top:30px;">'.$locationData[$location].'</h3>';
+        $html .= '<h3 style="margin-top:30px;">'.esc_html($locationData[$location]).'</h3>';
 
         $reviews = wp_google_my_business_auto_publish_get_reviews($location);
 
@@ -831,17 +803,17 @@ function wp_google_my_business_auto_publish_hide_reviews_render() {
                     $iconClass = 'fa-eye';
                 }
 
-                $html .= '<li class="review-list-item '.$listClass.'" data="'.$review['name'].'">';
+                $html .= '<li class="review-list-item '.esc_attr($listClass).'" data="'.esc_attr($review['name']).'">';
 
                     $html .= '<div class="review-information">';
                 
                     //name
-                    $html .= '<span class="review-reviewer">'.$review['reviewer']['displayName'].'</span>';
+                    $html .= '<span class="review-reviewer">'.esc_html($review['reviewer']['displayName']).'</span>';
 
                     //date
                     $niceDate = strtotime($review['createTime']);
                     $niceDate = date(get_option('date_format'),$niceDate);
-                    $html .= '<span class="review-date">'.$niceDate.'</span>';
+                    $html .= '<span class="review-date">'.esc_html($niceDate).'</span>';
 
                     //stars
 
@@ -852,31 +824,25 @@ function wp_google_my_business_auto_publish_hide_reviews_render() {
                         $stars .= '<i class="fa fa-star" aria-hidden="true"></i>'; 
                     }
 
-                    $html .= '<span class="review-rating">'.$stars.'</span>';
-
+                    $html .= '<span class="review-rating">'.$stars.'</span>'; //does not need to be escaped because static html
 
                     //comment
                     if( array_key_exists('comment', $review) ){
-                        $html .= '<span class="review-comment">'.$review['comment'].'</span>';
+                        $html .= '<span class="review-comment">'.esc_html($review['comment']).'</span>';
                     }
                     
             
                     $html .= '</div>';
             
                     //render appropriate icon
-                    $html .= '<i class="review-selected-icon fa '.$iconClass.'" aria-hidden="true"></i>';
+                    $html .= '<i class="review-selected-icon fa '.esc_attr($iconClass).'" aria-hidden="true"></i>';
 
 
                 $html .= '</li>';
 
-
-
-
             }
 
             $html .= '</ul>';     
-
-
 
         }    
 
@@ -884,37 +850,12 @@ function wp_google_my_business_auto_publish_hide_reviews_render() {
                         
     
     $html .= '</div></td></tr>';
-    echo $html;
+
+    echo $html; //please note data has been escaped in the building of the the HTML variable. 
 
     wp_google_my_business_auto_publish_settings_code_generator('wp_google_my_business_auto_publish_hide_reviews','Hide Reviews','','text','','','','hidden-row');  
     
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -937,11 +878,6 @@ function wp_google_my_business_auto_publish_default_share_render() {
 // function wp_google_my_business_auto_publish_disable_frontend_render() { 
 //     wp_google_my_business_auto_publish_settings_code_generator('wp_google_my_business_auto_publish_disable_frontend','Disable frontend styles and scripts','This is used for the reviews part of the plugin.','checkbox','','','','');  
 // }
-
-
-
-
-
 
 //the following functions output the option html
 function wp_google_my_business_auto_publish_default_share_message_render() { 
@@ -968,8 +904,6 @@ function wp_google_my_business_auto_publish_default_share_message_render() {
 }
 
 
-
-
 //the following functions output the option html
 function wp_google_my_business_auto_publish_default_action_type_render() { 
     
@@ -978,8 +912,6 @@ function wp_google_my_business_auto_publish_default_action_type_render() {
  
     
 }
-
-
 
 
 //the following functions output the option html
@@ -992,19 +924,17 @@ function wp_google_my_business_auto_publish_default_locations_render() {
         </td>
         <td>   
             <?php
-                                            
-           
-
+                                        
             echo '<ul id="default-locations-list">';                                             
             
-            //select items
-            if(isset($options['wp_google_my_business_auto_publish_default_locations'])){
-                $selectedItems = explode(",",$options['wp_google_my_business_auto_publish_default_locations']);    
-            } else {
-                $selectedItems = array();    
-            }
-            
-            echo wp_google_my_business_auto_publish_render_location_list_items($selectedItems);        
+                //select items
+                if(isset($options['wp_google_my_business_auto_publish_default_locations'])){
+                    $selectedItems = explode(",",$options['wp_google_my_business_auto_publish_default_locations']);    
+                } else {
+                    $selectedItems = array();    
+                }
+                
+                echo wp_google_my_business_auto_publish_render_location_list_items($selectedItems);        
     
             echo '</ul>';                                              
             ?>
@@ -1097,11 +1027,6 @@ function wp_google_my_business_auto_publish_dont_share_types_render() {
 
 
 
-
-
-
-
-
 //function to generate settings rows
 function wp_google_my_business_auto_publish_settings_code_generator($id,$label,$description,$type,$default,$parameter,$importantNote,$rowClass) {
     
@@ -1119,16 +1044,16 @@ function wp_google_my_business_auto_publish_settings_code_generator($id,$label,$
     
     
     //the label
-    echo '<tr class="google_business_settings_row '.$rowClass.'" valign="top">';
+    echo '<tr class="google_business_settings_row '.esc_attr($rowClass).'" valign="top">';
     echo '<td scope="row">';
-    echo '<label for="'.$id.'">'.__($label, 'wp-google_business-auto_publish' );
+    echo '<label for="'.esc_attr($id).'">'.__($label, 'wp-google_business-auto_publish' );
     if(strlen($description)>0){
         echo ' <i class="fa fa-info-circle" aria-hidden="true"></i>';
-        echo '<p class="hidden"><em>'.$description.'</em></p>';
+        echo '<p class="hidden"><em>'.esc_html($description).'</em></p>';
     }
     if(strlen($importantNote)>0){
         echo '</br><span style="color: #CC0000;">';
-        echo $importantNote;
+        echo wp_kses($importantNote);
         echo '</span>';
     } 
     echo '</label>';
@@ -1139,7 +1064,7 @@ function wp_google_my_business_auto_publish_settings_code_generator($id,$label,$
         echo '</br>';
         
         foreach($parameter as $shortcodevalue){
-            echo '<a value="['.$shortcodevalue.']" class="google_business_append_buttons">['.$shortcodevalue.']</a>';
+            echo '<a value="['.esc_html($shortcodevalue).']" class="google_business_append_buttons">['.esc_html($shortcodevalue).']</a>';
         }       
     }
     
@@ -1147,7 +1072,7 @@ function wp_google_my_business_auto_publish_settings_code_generator($id,$label,$
         echo '</br>';
         
         foreach($parameter as $shortcodevalue){
-            echo '<a value="['.$shortcodevalue.']" data="'.$id.'" class="google_business_append_buttons_advanced">['.$shortcodevalue.']</a>';
+            echo '<a value="['.esc_html($shortcodevalue).']" data="'.esc_attr($id).'" class="google_business_append_buttons_advanced">['.esc_html($shortcodevalue).']</a>';
         }       
     }
     
@@ -1156,7 +1081,7 @@ function wp_google_my_business_auto_publish_settings_code_generator($id,$label,$
         echo '</br>';
         
         foreach($parameter as $shortcodevalue){
-            echo '<a value="'.$shortcodevalue[1].'" class="google_business_append_buttons">'.$shortcodevalue[0].'</a>';
+            echo '<a value="'.esc_html($shortcodevalue[1]).'" class="google_business_append_buttons">'.esc_html($shortcodevalue[0]).'</a>';
         }       
     }
     
@@ -1167,19 +1092,19 @@ function wp_google_my_business_auto_publish_settings_code_generator($id,$label,$
     
     //text
     if($type == "text"){
-        echo '<input type="text" class="regular-text" name="wp_google_my_business_auto_publish_settings['.$id.']" id="'.$id.'" value="'.$value.'">';     
+        echo '<input type="text" class="regular-text" name="wp_google_my_business_auto_publish_settings['.esc_attr($id).']" id="'.esc_attr($id).'" value="'.esc_attr($value).'">';     
     }
     
     //select
     if($type == "select"){
-        echo '<select name="wp_google_my_business_auto_publish_settings['.$id.']" id="'.$id.'">';
+        echo '<select name="wp_google_my_business_auto_publish_settings['.esc_attr($id).']" id="'.esc_attr($id).'">';
         
         foreach($parameter as $x => $xvalue){
-            echo '<option value="'.$x.'" ';
+            echo '<option value="'.esc_attr($x).'" ';
             if($x == $value) {
                 echo 'selected="selected"';    
             }
-            echo '>'.$xvalue.'</option>';
+            echo '>'.esc_html($xvalue).'</option>';
         }
         echo '</select>';
     }
@@ -1188,7 +1113,7 @@ function wp_google_my_business_auto_publish_settings_code_generator($id,$label,$
     //checkbox
     if($type == "checkbox"){
         echo '<label class="switch">';
-        echo '<input type="checkbox" id="'.$id.'" name="wp_google_my_business_auto_publish_settings['.$id.']" ';
+        echo '<input type="checkbox" id="'.esc_attr($id).'" name="wp_google_my_business_auto_publish_settings['.esc_attr($id).']" ';
         echo checked($value,1,false);
         echo 'value="1">';
         echo '<span class="slider round"></span></label>';
@@ -1196,7 +1121,7 @@ function wp_google_my_business_auto_publish_settings_code_generator($id,$label,$
         
     //color
     if($type == "color"){ 
-        echo '<input name="wp_google_my_business_auto_publish_settings['.$id.']" id="'.$id.'" type="text" value="'.$value.'" class="my-color-field" data-default-color="'.$default.'"/>';    
+        echo '<input name="wp_google_my_business_auto_publish_settings['.esc_attr($id).']" id="'.esc_attr($id).'" type="text" value="'.esc_attr($value).'" class="my-color-field" data-default-color="'.esc_attr($default).'"/>';    
     }
     
     //page
@@ -1216,7 +1141,7 @@ function wp_google_my_business_auto_publish_settings_code_generator($id,$label,$
     
     //textarea
     if($type == "textarea" || $type == "shortcode" || $type == "shortcode-advanced"){
-        echo '<textarea cols="46" rows="3" name="wp_google_my_business_auto_publish_settings['.$id.']" id="'.$id.'">'.$value.'</textarea>';
+        echo '<textarea cols="46" rows="3" name="wp_google_my_business_auto_publish_settings['.esc_attr($id).']" id="'.esc_attr($id).'">'.esc_textarea($value).'</textarea>';
     }
     
     
@@ -1235,14 +1160,14 @@ function wp_google_my_business_auto_publish_settings_code_generator($id,$label,$
         if(isset($value)){    
             wp_editor(html_entity_decode(stripslashes($value)), $id, $settings = array(
             'wpautop' => false,    
-            'textarea_name' => 'wp_google_my_business_auto_publish_settings['.$id.']',
+            'textarea_name' => 'wp_google_my_business_auto_publish_settings['.esc_attr($id).']',
             'drag_drop_upload' => true,
             'textarea_rows' => 7, 
             ));    
         } else {
             wp_editor("", $id, $settings = array(
             'wpautop' => false,    
-            'textarea_name' => 'wp_google_my_business_auto_publish_settings['.$id.']',
+            'textarea_name' => 'wp_google_my_business_auto_publish_settings['.esc_attr($id).']',
             'drag_drop_upload' => true,
             'textarea_rows' => 7,
             ));         
@@ -1251,7 +1176,7 @@ function wp_google_my_business_auto_publish_settings_code_generator($id,$label,$
     
     //number
     if($type == "number"){
-        echo '<input type="number" class="regular-text" name="wp_google_my_business_auto_publish_settings['.$id.']" id="'.$id.'" value="'.$value.'">';     
+        echo '<input type="number" class="regular-text" name="wp_google_my_business_auto_publish_settings['.esc_attr($id).']" id="'.esc_attr($id).'" value="'.esc_attr($value).'">';     
     }
 
     echo '</td></tr>';

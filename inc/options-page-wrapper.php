@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 <div class="wrap">
     <div id="poststuff">
         <!--main heading-->
-        <h1 style="margin-bottom: 20px;"><i style="color: #4a8af4;" class="fa fa-google" aria-hidden="true"></i> <?php _e('WP Google My Business Auto Publish', 'wp-google-my-business-auto-publish' ); ?><a target="_blank" class="donate-button" href="https://northernbeacheswebsites.com.au/product/donate-to-northern-beaches-websites/">Donate now</a></h1>
+        <h1 style="margin-bottom: 20px;"><i style="color: #4a8af4;" class="fa fa-google" aria-hidden="true"></i> <?php _e('Auto Publish for Google My Business', 'wp-google-my-business-auto-publish' ); ?><a target="_blank" class="donate-button" href="https://northernbeacheswebsites.com.au/product/donate-to-northern-beaches-websites/">Donate now</a></h1>
         
         <!--notice message--> 
         <?php 
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
         echo '<div class="notice notice-error">';
             echo '<h3 style="margin-top: 15px;" >Upgrade to AutoSocial now!</h3>';
 
-            echo '<p>Please check out the pro version <a href="https://northernbeacheswebsites.com.au/autosocial/">AutoSocial</a> which provides the same functionality as WP Google My Business Auto Publish but adds Facebook, LinkedIn, Twitter, Instagram and Pinterest, as well as many more cool features including support for <a target="_blank" href="https://wordpress.org/plugins/the-events-calendar/">The Events Calendar</a> to Google My Business Events!</p>';
+            echo '<p>Please check out the pro version <a href="https://northernbeacheswebsites.com.au/autosocial/">AutoSocial</a> which provides the same functionality as Auto Publish for Google My Business but adds Facebook, LinkedIn, Twitter, Instagram and Pinterest, as well as many more cool features including support for <a target="_blank" href="https://wordpress.org/plugins/the-events-calendar/">The Events Calendar</a> to Google My Business Events!</p>';
 
             echo '<a style="margin-top: 5px !important; margin-left: 0px !important; color: white !important;" href="https://northernbeacheswebsites.com.au/autosocial/" class="button button-primary">
             Learn More</a>';
@@ -34,7 +34,7 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
             
         ?>
         
-            <div id="google-my-business-message" data-version="<?php echo wp_google_my_business_auto_publish_get_version(); ?>" data-dismissible="disable-done-notice-forever" class="notice notice-warning is-dismissible">
+            <div id="google-my-business-message" data-version="<?php echo esc_html(wp_google_my_business_auto_publish_get_version()); ?>" data-dismissible="disable-done-notice-forever" class="notice notice-warning is-dismissible">
             
                 <p><h3>A Message from the Developer</h3><p>Hi there! Thanks for using my plugin, if you like it please rate the plugin <a href="https://wordpress.org/support/plugin/wp-google-my-business-auto-publish/reviews/?rate=5#new-post" target="_blank"><i class="fa fa-star" aria-hidden="true"></i><i class="fa fa-star" aria-hidden="true"></i><i class="fa fa-star" aria-hidden="true"></i><i class="fa fa-star" aria-hidden="true"></i><i class="fa fa-star" aria-hidden="true"></i></a>'s. If the plugin doesn't work please visit the <a class="open-tab" href="#googleBusinessHelpPage">Help tab</a>.</p>
                 
@@ -89,7 +89,7 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 
         <!--start form-->
-        <form data="<?php echo wp_google_my_business_auto_publish_get_access_token(); ?>" id='google_my_business_auto_publish_settings_form' action='options.php' method='post'>
+        <form data="<?php echo esc_attr(wp_google_my_business_auto_publish_get_access_token()); ?>" id='google_my_business_auto_publish_settings_form' action='options.php' method='post'>
             <!--start tabs-->
             <div id="tabs" class="nav-tab-wrapper"> 
                 <ul class="tab-titles">

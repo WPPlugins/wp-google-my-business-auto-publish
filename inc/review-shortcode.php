@@ -124,7 +124,12 @@ function wp_google_my_business_auto_publish_review_shortcode_content($location,$
         $reviewsData = array();
 
         //used to translate reviews
-        $ratingTranslated = array('FIVE'=>5,'FOUR'=>4,'THREE'=>3,'TWO'=>2,'ONE'=>1);
+        $ratingTranslated = array(
+            'FIVE' => 5,
+            'FOUR' => 4,
+            'THREE' => 3,
+            'TWO' => 2,
+            'ONE' => 1);
 
         //excluded reviews
         //getthe exclude setting and turn it into array
@@ -174,8 +179,6 @@ function wp_google_my_business_auto_publish_review_shortcode_content($location,$
             asort($reviewsParsed);
         }
 
-        
-
         //if the order is random lets shuffle things around
         if($sortBy == 'random'){
             $shuffleKeys = array_keys($reviewsParsed);
@@ -200,11 +203,10 @@ function wp_google_my_business_auto_publish_review_shortcode_content($location,$
         }
 
         if($type == "slider"){
-            $html .= '<div class="gmb-reviews make-me-slick" data-slick=\'{'.$transition.' "adaptiveHeight": true,"arrows": false,"dots": true,"infinite": true,"autoplaySpeed":'.$speed.',"slidesToShow":'.$slidesPage.', "slidesToScroll":'.$slidesScroll.', "autoplay":'.$autoplay.'    }\'>';
+            $html .= '<div class="gmb-reviews make-me-slick" data-slick=\'{'.esc_attr($transition).' "adaptiveHeight": true,"arrows": false,"dots": true,"infinite": true,"autoplaySpeed":'.$speed.',"slidesToShow":'.esc_attr($slidesPage).', "slidesToScroll":'.esc_attr($slidesScroll).', "autoplay":'.esc_attr($autoplay).'    }\'>';
         } else {
             $html .= '<div class="gmb-reviews">';    
         }
-
 
             $count = 1;
 
@@ -213,7 +215,7 @@ function wp_google_my_business_auto_publish_review_shortcode_content($location,$
 
                 if($count++ > $reviewAmount) break;
 
-                $html .= '<div class="gmb-review" data="'.$key.'"><div class="gmb-review-inner">';
+                $html .= '<div class="gmb-review" data="'.esc_attr($key).'"><div class="gmb-review-inner">';
 
 
                     //actual comment
@@ -235,11 +237,18 @@ function wp_google_my_business_auto_publish_review_shortcode_content($location,$
                             $reviewCommentClass = 'review-comment';    
                         }
 
-                        $html .= '<span class="'.$reviewCommentClass.'">'.$quoteLeft.$reviewsData[$key]['comment'].$quoteRight.'</span>';
+                        $allowed_html = array(
+                            'img' => array(
+                                'draggable'  => array(),
+                                'role'    => array(),
+                                'class'  => array(),
+                                'alt' => array(),
+                                'src' => array(),
+                             ),
+                        );
+
+                        $html .= '<span class="'.esc_attr($reviewCommentClass).'">'.$quoteLeft.wp_kses($reviewsData[$key]['comment'], $allowed_html).$quoteRight.'</span>';
                     }
-
-
-
 
                     //display stars only if we have to
                     if($showStars == "true"){
@@ -249,11 +258,11 @@ function wp_google_my_business_auto_publish_review_shortcode_content($location,$
                             $stars .= '<i class="fa fa-star" aria-hidden="true"></i>'; 
                         }
 
-                        $html .= '<span class="review-rating">'.$stars.'</span>';
+                        $html .= '<span class="review-rating">'.$stars.'</span>'; //does not need to be escaped as static html
                     }
 
 
-                    $html .= '<span class="review-reviewer">'.$reviewsData[$key]['reviewer'].'</span>';
+                    $html .= '<span class="review-reviewer">'.esc_html($reviewsData[$key]['reviewer']).'</span>';
 
                     //display date only if we have to
                     if($showDate == "true"){
@@ -261,7 +270,7 @@ function wp_google_my_business_auto_publish_review_shortcode_content($location,$
                         $niceDate = strtotime($reviewsData[$key]['date']);
                         $niceDate = date(get_option('date_format'),$niceDate);
 
-                        $html .= '<span class="review-date">'.$niceDate.'</span>';
+                        $html .= '<span class="review-date">'.esc_html($niceDate).'</span>';
                     }    
 
 
@@ -269,12 +278,7 @@ function wp_google_my_business_auto_publish_review_shortcode_content($location,$
 
             }
 
-
-
-
         $html .= '</div>';
-
-
     }
     
     return $html;
