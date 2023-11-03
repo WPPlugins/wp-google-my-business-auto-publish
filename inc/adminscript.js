@@ -167,6 +167,9 @@ jQuery(document).ready(function ($) {
         
         var activeTab = $('.ui-tabs-active a').attr('href');
         
+        var nonce_accounts = $(this).attr('data-nonce-accounts');
+        var nonce_locations = $(this).attr('data-nonce-locations');
+
         //if the current tab is the account and they save the settings lets take them to the location tab.
         
         if(activeTab == '#googleAccountSelect'){
@@ -175,14 +178,16 @@ jQuery(document).ready(function ($) {
             var data = {
                     'action': 'delete_transient',
                     'transientName': 'wp_google_my_business_auto_publish_accounts',
-                    };
+                    'nonce': nonce_accounts,
+                };
 
             jQuery.post(ajaxurl, data, function (response) {
             });
             var data = {
                     'action': 'delete_transient',
                     'transientName': 'wp_google_my_business_auto_publish_locations',
-                    };
+                    'nonce': nonce_locations,
+                };
 
             jQuery.post(ajaxurl, data, function (response) {
             });
@@ -198,7 +203,8 @@ jQuery(document).ready(function ($) {
             var data = {
                     'action': 'delete_transient',
                     'transientName': 'wp_google_my_business_auto_publish_locations',
-                    };
+                    'nonce': nonce_locations,
+                };
 
             jQuery.post(ajaxurl, data, function (response) {
             });
@@ -313,12 +319,15 @@ jQuery(document).ready(function ($) {
             //save the access token
             var accessToken = data.access_token;
             var refreshToken = data.refresh_token;
-                        
+            
+            var nonce = $('#google_my_business_auto_publish_settings_form').attr('data-nonce-save-auth-details');
+
             var data = {
                     'action': 'save_authentication_details',
                     'accessToken': accessToken,
                     'refreshToken': refreshToken,
-                    };
+                    'nonce': nonce,
+                };
 
             jQuery.post(ajaxurl, data, function (response) {
                 
@@ -476,7 +485,8 @@ jQuery(document).ready(function ($) {
         event.preventDefault();
         
         
-        
+        var nonce = $('#post-now').attr('data-nonce');
+
         var postContent = $('.post-to-google-form #post-content').val();
         var postLink = $('.post-to-google-form #post-link').val();
         var postAction = $('.post-to-google-form #post-action').val();
@@ -559,8 +569,8 @@ jQuery(document).ready(function ($) {
                     'eventStart': eventStart,
                     'eventEnd': eventEnd,
                     'locations': locations,
-
-                    };
+                    'nonce': nonce,
+                };
         
         
         
@@ -660,17 +670,20 @@ jQuery(document).ready(function ($) {
         var thisRow = $(this);
         
         
+
         var confirmationBox = confirm("Are you sure you want to delete this post?");
         if (confirmationBox == true) {
 
             var postID = $(this).attr('data');
             //console.log(postID);
 
+            var nonce = $(this).attr('data-nonce');
 
             var data = {
                         'action': 'delete_post_on_google',
                         'postID': postID,
-                        };
+                        'nonce': nonce,
+                    };
 
 
             jQuery.post(ajaxurl, data, function (response) {
@@ -731,6 +744,8 @@ jQuery(document).ready(function ($) {
         
         var thisEditButton = $(this);
         
+        var nonce = $(this).attr('data-nonce');
+
         //remove current or other edit rows when clicking an edit row so it works as like a toggle function
         if($('.edit-google-post-row').length){
             $('.edit-google-post-row').remove();    
@@ -764,7 +779,7 @@ jQuery(document).ready(function ($) {
 
             jQuery.post(ajaxurl, data, function (response) {
                 
-                response += '<button data-image="'+postImage+'" data="'+postID+'" style="margin: 0px !important; margin-right: 15px !important; margin-bottom: 15px !important; margin-top: 15px !important;" id="update-now" class="button button-primary"><i class="fa fa-check-square" aria-hidden="true"></i> Update Post</button>';
+                response += '<button data-image="'+postImage+'" data="'+postID+'" style="margin: 0px !important; margin-right: 15px !important; margin-bottom: 15px !important; margin-top: 15px !important;" id="update-now" data-nonce="'+nonce+'" class="button button-primary"><i class="fa fa-check-square" aria-hidden="true"></i> Update Post</button>';
                 
                 response += '<button style="margin-bottom: 15px !important; margin-top: 15px !important;" id="cancel-now" class="button button-secondary"><i class="fa fa-ban" aria-hidden="true"></i> Cancel</button>';
                 
@@ -818,6 +833,8 @@ jQuery(document).ready(function ($) {
         if (confirmationBox == true) {
         
             
+            var nonce = $(this).attr('data-nonce');
+
             var postID = $(this).attr('data');
             var originalPostImage = $(this).attr('data-image');
             var postContent = $('.edit-google-post-row #post-content').val();
@@ -875,8 +892,8 @@ jQuery(document).ready(function ($) {
                         'eventName': eventName,
                         'eventStart': eventStart,
                         'eventEnd': eventEnd,
-
-                        };
+                        'nonce': nonce,
+                    };
 
             $('<div class="notice notice-warning is-dismissible post-send-loading-message"><p><i class="fa fa-spinner" aria-hidden="true"></i> Please wait while we update the post...</p></div>').insertAfter('#post-update');
 
@@ -1204,6 +1221,8 @@ jQuery(document).ready(function ($) {
 
         //$location,$type,$minimumStars,$sortBy,$sortOrder,$reviewAmount,$slidesPage,$slidesScroll,$autoplay,$speed,$transition,$readMore,$showStars,$showDate,$showQuotes
 
+        var nonce = $('#shortcode-preview').attr('data-nonce');
+
         //do ajax call to update preview
         var data = {
             'action': 'update_shortcode_preview',
@@ -1222,7 +1241,8 @@ jQuery(document).ready(function ($) {
             'showStars': showStars,
             'showDate': showDate,
             'showQuotes': showQuote,
-            };
+            'nonce': nonce,
+        };
 
             jQuery.post(ajaxurl, data, function (response) {
 
@@ -1284,9 +1304,12 @@ jQuery(document).ready(function ($) {
         if (confirmDeleteSettings == true) {
             // console.log('continue');
 
+            var nonce = $(this).attr('data-nonce');
+
             var data = {
                 'action': 'delete_gmb_settings',
-                };
+                'nonce': nonce,
+            };
 
             jQuery.post(ajaxurl, data, function (response) {
 

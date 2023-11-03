@@ -4,7 +4,7 @@
 *		Plugin Name: Auto Publish for Google My Business
 *		Plugin URI: https://www.northernbeacheswebsites.com.au
 *		Description: Publish your latest posts to Google My Business automatically. 
-*		Version: 3.7
+*		Version: 3.8
 *		Author: Martin Gibson
 *		Text Domain: auto-publish-for-google-my-business  
 *		Support: https://www.northernbeacheswebsites.com.au/contact
@@ -120,7 +120,7 @@ function wp_google_my_business_auto_publish_tab_content($tabName) {
                     <h3><i class="fa fa-question-circle-o" aria-hidden="true"></i> <?php _e('How do I delete all the plugin settings?', 'wp-google-my-business-auto-publish' ); ?></h3>
                     <div>
                         
-                        <?php _e('Please click <a id="clear-all-settings-button" href="#">here</a>.', 'wp-google-my-business-auto-publish' ); ?>
+                        <?php _e('Please click <a data-nonce="'.wp_create_nonce( 'delete_gmb_settings' ).'" id="clear-all-settings-button" href="#">here</a>.', 'wp-google-my-business-auto-publish' ); ?>
                         
                     </div>
 
@@ -237,7 +237,7 @@ function wp_google_my_business_auto_publish_tab_content($tabName) {
                         ?>                                            
                         </ul>                                           
                         
-                        <p><button id="post-now" class="button button-primary google-business-save-settings"><i class="fa fa-paper-plane" aria-hidden="true"></i> <?php _e('Post Now', 'wp-google_business-auto_publish' ); ?></button></p>
+                        <p><button id="post-now" data-nonce="<?php echo wp_create_nonce( 'post_now_to_google' ); ?>" class="button button-primary google-business-save-settings"><i class="fa fa-paper-plane" aria-hidden="true"></i> <?php _e('Post Now', 'wp-google_business-auto_publish' ); ?></button></p>
                         
                     </div>    
                 
@@ -340,7 +340,7 @@ function wp_google_my_business_auto_publish_tab_content($tabName) {
     
                                                 echo '<td class="manage-post">';
     
-                                                echo '<a style="margin-right:10px;" class="delete-google-post" data="'.esc_attr($googlePost['name']).'" href="#"><i  class="fa fa-trash" aria-hidden="true"></i></a>';
+                                                echo '<a style="margin-right:10px;" class="delete-google-post" data-nonce="'.wp_create_nonce( 'delete_post_on_google' ).'" data="'.esc_attr($googlePost['name']).'" href="#"><i  class="fa fa-trash" aria-hidden="true"></i></a>';
     
                                                 //do event check
                                                 if(isset($googlePost['event'])){
@@ -366,7 +366,7 @@ function wp_google_my_business_auto_publish_tab_content($tabName) {
     
     
     
-                                                echo '<a class="edit-google-post" data="'.$googlePost['name'].'"         
+                                                echo '<a data-nonce="'.wp_create_nonce( $googlePost['name'] ).'" class="edit-google-post" data="'.$googlePost['name'].'"         
     
                                                 data-postContent="'.esc_attr($googlePost['summary']).'"
                                                 data-postLink="'.esc_attr($postLinkData).'"
@@ -612,7 +612,7 @@ function wp_google_my_business_auto_publish_build_meta_box($post) {
         <p>        
         <?php if($current_dont_share_post_google == "yes") $current_dont_share_post_google_checked = 'checked="checked"'; ?>
         <div id="dont-sent-to-google-checkbox-line">   
-        <input id="dont-sent-to-google-checkbox" <?php if(isset($options['wp_google_my_business_auto_publish_default_share'])){echo 'data="dont-publish-by-default"';}?> type="checkbox" name="dont-share-post-google" value="yes" <?php if(isset($current_dont_share_post_google_checked)){ echo esc_attr($current_dont_share_post_google_checked);} ?>> <?php echo __( 'Don\'t share this post', 'wp-google-my-business-auto-publish' ); ?></div>
+        <input data-nonce="<?php echo wp_create_nonce( 'update_google_post_meta' ); ?>" id="dont-sent-to-google-checkbox" <?php if(isset($options['wp_google_my_business_auto_publish_default_share'])){echo 'data="dont-publish-by-default"';}?> type="checkbox" name="dont-share-post-google" value="yes" <?php if(isset($current_dont_share_post_google_checked)){ echo esc_attr($current_dont_share_post_google_checked);} ?>> <?php echo __( 'Don\'t share this post', 'wp-google-my-business-auto-publish' ); ?></div>
         </p>
         
         
@@ -774,7 +774,7 @@ function wp_google_my_business_auto_publish_build_meta_box($post) {
         }
         ?>
         
-        <a href="" style="margin-top: 10px;" data="<?php echo $post->ID; ?>" class="button send-to-google custom-google-metabox-setting"><?php echo __( 'Share Now', 'wp-google-my-business-auto-publish' ); ?></a>
+        <a href="" style="margin-top: 10px;" data="<?php echo $post->ID; ?>" data-nonce="<?php wp_create_nonce( 'post_to_google_'.$post->ID ) ?>" class="button send-to-google custom-google-metabox-setting"><?php echo __( 'Share Now', 'wp-google-my-business-auto-publish' ); ?></a>
 
 
         <div style="display: none; margin-top:15px;" data-dismissible="disable-done-notice-forever" class="notice notice-success is-dismissible inline gmb-settings-saved">
@@ -854,34 +854,37 @@ add_action( 'save_post', 'wp_google_my_business_auto_publish_save_meta_boxes_dat
 */
 function wp_google_my_business_auto_publish_save_authentication_details() {
 	
-    //get the code field
-    $accessToken = sanitize_text_field($_POST['accessToken']);
-    $refreshToken = sanitize_text_field($_POST['refreshToken']);
-    
-    
-    //lets create an array which will store our updated settings
-    $pluginSettings = array();
+    if ( ! wp_verify_nonce( $_POST['nonce'], 'save_authentication_details' ) ) {
+        wp_die(); 
+    } else {
+        //get the code field
+        $accessToken = sanitize_text_field($_POST['accessToken']);
+        $refreshToken = sanitize_text_field($_POST['refreshToken']);
+        
+        
+        //lets create an array which will store our updated settings
+        $pluginSettings = array();
 
-    //lets add our fields to the array
-    $pluginSettings['access_token'] = $accessToken;
-    $pluginSettings['refresh_token'] = $refreshToken;
+        //lets add our fields to the array
+        $pluginSettings['access_token'] = $accessToken;
+        $pluginSettings['refresh_token'] = $refreshToken;
 
-    //update the options
-    update_option('wp_google_my_business_auto_publish_auth_settings', $pluginSettings);
+        //update the options
+        update_option('wp_google_my_business_auto_publish_auth_settings', $pluginSettings);
 
-    //set the transient
-    set_transient( 'wp_google_my_business_auto_publish_auth_settings',$accessToken,MINUTE_IN_SECONDS*45);
+        //set the transient
+        set_transient( 'wp_google_my_business_auto_publish_auth_settings',$accessToken,MINUTE_IN_SECONDS*45);
 
-    //delete the transients when reauthenticating in case people added new locations or accounts
-    delete_transient('wp_google_my_business_auto_publish_accounts');
-    delete_transient('wp_google_my_business_auto_publish_locations');
-    delete_transient('wp_google_my_business_auto_publish_location_images');
+        //delete the transients when reauthenticating in case people added new locations or accounts
+        delete_transient('wp_google_my_business_auto_publish_accounts');
+        delete_transient('wp_google_my_business_auto_publish_locations');
+        delete_transient('wp_google_my_business_auto_publish_location_images');
 
-    echo 'SUCCESS';
+        echo 'SUCCESS';
 
-    wp_die(); 
-    
-    
+        wp_die();
+    }
+   
 }
 add_action( 'wp_ajax_save_authentication_details', 'wp_google_my_business_auto_publish_save_authentication_details' );
 /**
@@ -1241,19 +1244,23 @@ function wp_google_my_business_auto_publish_send_to_google_common($postID){
 */
 function wp_google_my_business_auto_publish_send_to_google_instantly(){
 
-    //set php variables from ajax variables
     $postID = intval($_POST['postID']);
 
-    if ( ! current_user_can( 'edit_post', $postID ) ){
-		wp_die();
-	}
-
-    //call share method
-    echo wp_google_my_business_auto_publish_send_to_google_common($postID);
+    if ( ! wp_verify_nonce( $_POST['nonce'], 'post_to_google_'.$postID ) ) {
+        wp_die(); 
+    } else {
     
-    //return success
-    //echo "success";
-    wp_die(); // this is required to terminate immediately and return a proper response
+        if ( ! current_user_can( 'edit_post', $postID ) ){
+            wp_die();
+        }
+
+        //call share method
+        echo wp_google_my_business_auto_publish_send_to_google_common($postID);
+        
+        //return success
+        //echo "success";
+        wp_die(); // this is required to terminate immediately and return a proper response
+    }
     
 }
 add_action( 'wp_ajax_post_to_google', 'wp_google_my_business_auto_publish_send_to_google_instantly' );
@@ -1265,44 +1272,48 @@ add_action( 'wp_ajax_post_to_google', 'wp_google_my_business_auto_publish_send_t
 */
 function wp_google_my_business_auto_publish_update_meta_on_post(){
     
-    $post = intval($_POST['postID']);
-    
-    if ( ! current_user_can( 'edit_post', $post ) ){
-		wp_die();
-	}
-    
-    $updatedShareMessage = sanitize_text_field($_POST['updatedShareMessage']);
-    $updatedButton = sanitize_text_field($_POST['updatedButton']);
-    $updatedDontShareAction = sanitize_text_field($_POST['updatedDontShareAction']);
-    
-    $makeAnEventAction = sanitize_text_field($_POST['makeAnEventAction']);
-    $eventTitle = sanitize_text_field($_POST['eventTitle']);
-    $eventStartDateTime = sanitize_text_field($_POST['eventStartDateTime']);
-    $eventEndDateTime = sanitize_text_field($_POST['eventEndDateTime']);
-    $locations = sanitize_text_field($_POST['locations']);
-
-    update_post_meta($post, '_event_title',$eventTitle);
-    update_post_meta($post, '_event_start_date_time',$eventStartDateTime);
-    update_post_meta($post, '_event_end_date_time',$eventEndDateTime);
-    update_post_meta($post, '_custom_google_share_message',$updatedShareMessage);
-    update_post_meta($post, '_custom_google_button',$updatedButton);
-    update_post_meta($post, '_location_selection_google',$locations);
-    
-    if($updatedDontShareAction == "update"){
-        update_post_meta($post, '_dont_share_post_google','yes');     
+    if ( ! wp_verify_nonce( $_POST['nonce'], 'update_google_post_meta' ) ) {
+        wp_die(); 
     } else {
-        delete_post_meta($post, '_dont_share_post_google');    
-    }
 
-    if($makeAnEventAction == "update"){
-        update_post_meta($post, '_make_an_event','yes');     
-    } else {
-        delete_post_meta($post, '_make_an_event');    
+        $post = intval($_POST['postID']);
+        
+        if ( ! current_user_can( 'edit_post', $post ) ){
+            wp_die();
+        }
+        
+        $updatedShareMessage = sanitize_text_field($_POST['updatedShareMessage']);
+        $updatedButton = sanitize_text_field($_POST['updatedButton']);
+        $updatedDontShareAction = sanitize_text_field($_POST['updatedDontShareAction']);
+        
+        $makeAnEventAction = sanitize_text_field($_POST['makeAnEventAction']);
+        $eventTitle = sanitize_text_field($_POST['eventTitle']);
+        $eventStartDateTime = sanitize_text_field($_POST['eventStartDateTime']);
+        $eventEndDateTime = sanitize_text_field($_POST['eventEndDateTime']);
+        $locations = sanitize_text_field($_POST['locations']);
+
+        update_post_meta($post, '_event_title',$eventTitle);
+        update_post_meta($post, '_event_start_date_time',$eventStartDateTime);
+        update_post_meta($post, '_event_end_date_time',$eventEndDateTime);
+        update_post_meta($post, '_custom_google_share_message',$updatedShareMessage);
+        update_post_meta($post, '_custom_google_button',$updatedButton);
+        update_post_meta($post, '_location_selection_google',$locations);
+        
+        if($updatedDontShareAction == "update"){
+            update_post_meta($post, '_dont_share_post_google','yes');     
+        } else {
+            delete_post_meta($post, '_dont_share_post_google');    
+        }
+
+        if($makeAnEventAction == "update"){
+            update_post_meta($post, '_make_an_event','yes');     
+        } else {
+            delete_post_meta($post, '_make_an_event');    
+        }
+        
+        echo "success";
+        wp_die();
     }
-    
-    echo "success";
-    wp_die();
-    
 
 }
 add_action( 'wp_ajax_update_google_post_meta', 'wp_google_my_business_auto_publish_update_meta_on_post' );
@@ -1426,140 +1437,146 @@ function wp_google_my_business_auto_publish_post_now_to_google() {
     if (!current_user_can('manage_options')) {
         wp_die();    
     }
-    
-	//get options
-    $options = get_option( 'wp_google_my_business_auto_publish_settings' );
-    
-    //get the code field
-    $postContent = stripslashes(sanitize_text_field($_POST['postContent']));
-    $postLink = sanitize_text_field($_POST['postLink']);
-    $postAction = sanitize_text_field($_POST['postAction']);
-    $postImage = sanitize_text_field($_POST['postImage']);
-    $eventEnable = sanitize_text_field($_POST['eventEnable']);
-    $eventName = sanitize_text_field($_POST['eventName']);
-    $eventStart = sanitize_text_field($_POST['eventStart']);
-    $eventEnd = sanitize_text_field($_POST['eventEnd']);
-    $locations = sanitize_text_field($_POST['locations']);
-    $locationsArray = explode(",",$locations);
 
-    
-    if($eventEnable !== "true"){
-        //its a standard post
-        $topicType = 'STANDARD';
+    if ( ! wp_verify_nonce( $_POST['nonce'], 'post_now_to_google' ) ) {
+        wp_die(); 
     } else {
-        $topicType = 'EVENT';    
-    }
-
-    //do actual API call
-    // Create JSON body
-    $json = array(
-        'topicType' => $topicType,
-        'languageCode' => get_locale(),
-        'summary' => $postContent,
-    );
     
-    //check if we need to add a link
-    if(strlen($postLink) > 7 && $postLink !== 'https://'){
-        $json['callToAction'] = array(
-            'url' => $postLink,
-            'actionType' => $postAction,
-        );      
-    }
-    
-    //check to see if there's a post thumbnail
-    if( strlen($postImage) > 7 && strpos($postImage, 'http') !== false){
-
-        //do additional check for dimensions
-        $imageInfo = getimagesize($postImage);
-
-        //get file size
-        $headers = get_headers($postImage, true);
+        //get options
+        $options = get_option( 'wp_google_my_business_auto_publish_settings' );
         
-        if ( isset($headers['Content-Length']) ) {
-            $imageSize = intval($headers['Content-Length']);
+        //get the code field
+        $postContent = stripslashes(sanitize_text_field($_POST['postContent']));
+        $postLink = sanitize_text_field($_POST['postLink']);
+        $postAction = sanitize_text_field($_POST['postAction']);
+        $postImage = sanitize_text_field($_POST['postImage']);
+        $eventEnable = sanitize_text_field($_POST['eventEnable']);
+        $eventName = sanitize_text_field($_POST['eventName']);
+        $eventStart = sanitize_text_field($_POST['eventStart']);
+        $eventEnd = sanitize_text_field($_POST['eventEnd']);
+        $locations = sanitize_text_field($_POST['locations']);
+        $locationsArray = explode(",",$locations);
+
+        
+        if($eventEnable !== "true"){
+            //its a standard post
+            $topicType = 'STANDARD';
         } else {
-            $imageSize = 10241;
+            $topicType = 'EVENT';    
         }
 
-        if( $imageInfo[0] > 250 && $imageInfo[1] > 250 && $imageSize > 10240 ){
-            $json['media'] = array(
-                'sourceUrl' => $postImage,
-                'mediaFormat' => 'PHOTO',
-            ); 
+        //do actual API call
+        // Create JSON body
+        $json = array(
+            'topicType' => $topicType,
+            'languageCode' => get_locale(),
+            'summary' => $postContent,
+        );
+        
+        //check if we need to add a link
+        if(strlen($postLink) > 7 && $postLink !== 'https://'){
+            $json['callToAction'] = array(
+                'url' => $postLink,
+                'actionType' => $postAction,
+            );      
         }
+        
+        //check to see if there's a post thumbnail
+        if( strlen($postImage) > 7 && strpos($postImage, 'http') !== false){
 
+            //do additional check for dimensions
+            $imageInfo = getimagesize($postImage);
 
-    }
-    
-    //check to see if event
-    if($eventEnable == "true"){
-
-        $startDate = strtotime($eventStart);
-        $endDate = strtotime($eventEnd);
-        
-        $startDateYear = date('Y',$startDate);
-        $endDateYear = date('Y',$endDate);
-        
-        $startDateMonth = date('n',$startDate);
-        $endDateMonth = date('n',$endDate);
-        
-        $startDateDay = date('j',$startDate);
-        $endDateDay = date('j',$endDate);
-        
-        $startDateHours = date('G',$startDate);
-        $endDateHours = date('G',$endDate);
-        
-        $startDateMinutes = intval(date('i',$startDate));
-        $endDateMinutes = intval(date('i',$endDate));
-        
-        
-        $json['event'] = array('title'=>$eventName,'schedule'=> array('startDate'=>array('year'=>$startDateYear,'month'=>$startDateMonth,'day'=>$startDateDay), 'startTime'=>array('hours'=>$startDateHours,'minutes'=>$startDateMinutes),'endDate'=>array('year'=>$endDateYear,'month'=>$endDateMonth,'day'=>$endDateDay), 'endTime'=>array('hours'=>$endDateHours,'minutes'=>$endDateMinutes)));   
-
-    }
-        
-
-    //encode the array 
-    $json = json_encode($json);
-    
-    $responseMessage = '';
-    
-    $locationData = wp_google_my_business_auto_publish_get_specific_location();
-    
-    
-    //loop through each account
-    foreach($locationsArray as $location){
-        
-        $response = wp_remote_post( 'https://mybusiness.googleapis.com/v4/'.$location.'/localPosts', array(
-            'headers' => array(
-                'Authorization' => 'Bearer '.wp_google_my_business_auto_publish_get_access_token(),
-                'Content-Type' => 'application/json; charset=utf-8',
-            ),
-            'body' => $json,
-        ));    
-
-        //only save to log if successful
-        if ( 200 == wp_remote_retrieve_response_code($response) ) {
-
-            $decodedBody = json_decode(preg_replace('/("\w+"):(\d+(\.\d+)?)/', '\\1:"\\2"', $response['body']), true); 
-
-            $sharedUrl = sanitize_text_field($decodedBody['searchUrl']);
+            //get file size
+            $headers = get_headers($postImage, true);
             
-            if($responseMessage == ''){
-                $responseMessage .= $sharedUrl.'|'.$locationData[$location];    
+            if ( isset($headers['Content-Length']) ) {
+                $imageSize = intval($headers['Content-Length']);
             } else {
-                $responseMessage .= '||'.$sharedUrl.'|'.$locationData[$location];    
+                $imageSize = 10241;
             }
 
-        } else {
-            $responseMessage .= 'ERROR';  
-            // $responseMessage .= wp_remote_retrieve_response_message( $response ).' '.wp_remote_retrieve_response_code($response);
-            
+            if( $imageInfo[0] > 250 && $imageInfo[1] > 250 && $imageSize > 10240 ){
+                $json['media'] = array(
+                    'sourceUrl' => $postImage,
+                    'mediaFormat' => 'PHOTO',
+                ); 
+            }
+
+
         }
-    
-    } //end for each
-    
-    echo esc_html($responseMessage);
-    wp_die();
+        
+        //check to see if event
+        if($eventEnable == "true"){
+
+            $startDate = strtotime($eventStart);
+            $endDate = strtotime($eventEnd);
+            
+            $startDateYear = date('Y',$startDate);
+            $endDateYear = date('Y',$endDate);
+            
+            $startDateMonth = date('n',$startDate);
+            $endDateMonth = date('n',$endDate);
+            
+            $startDateDay = date('j',$startDate);
+            $endDateDay = date('j',$endDate);
+            
+            $startDateHours = date('G',$startDate);
+            $endDateHours = date('G',$endDate);
+            
+            $startDateMinutes = intval(date('i',$startDate));
+            $endDateMinutes = intval(date('i',$endDate));
+            
+            
+            $json['event'] = array('title'=>$eventName,'schedule'=> array('startDate'=>array('year'=>$startDateYear,'month'=>$startDateMonth,'day'=>$startDateDay), 'startTime'=>array('hours'=>$startDateHours,'minutes'=>$startDateMinutes),'endDate'=>array('year'=>$endDateYear,'month'=>$endDateMonth,'day'=>$endDateDay), 'endTime'=>array('hours'=>$endDateHours,'minutes'=>$endDateMinutes)));   
+
+        }
+            
+
+        //encode the array 
+        $json = json_encode($json);
+        
+        $responseMessage = '';
+        
+        $locationData = wp_google_my_business_auto_publish_get_specific_location();
+        
+        
+        //loop through each account
+        foreach($locationsArray as $location){
+            
+            $response = wp_remote_post( 'https://mybusiness.googleapis.com/v4/'.$location.'/localPosts', array(
+                'headers' => array(
+                    'Authorization' => 'Bearer '.wp_google_my_business_auto_publish_get_access_token(),
+                    'Content-Type' => 'application/json; charset=utf-8',
+                ),
+                'body' => $json,
+            ));    
+
+            //only save to log if successful
+            if ( 200 == wp_remote_retrieve_response_code($response) ) {
+
+                $decodedBody = json_decode(preg_replace('/("\w+"):(\d+(\.\d+)?)/', '\\1:"\\2"', $response['body']), true); 
+
+                $sharedUrl = sanitize_text_field($decodedBody['searchUrl']);
+                
+                if($responseMessage == ''){
+                    $responseMessage .= $sharedUrl.'|'.$locationData[$location];    
+                } else {
+                    $responseMessage .= '||'.$sharedUrl.'|'.$locationData[$location];    
+                }
+
+            } else {
+                $responseMessage .= 'ERROR';  
+                // $responseMessage .= wp_remote_retrieve_response_message( $response ).' '.wp_remote_retrieve_response_code($response);
+                
+            }
+        
+        } //end for each
+        
+        echo esc_html($responseMessage);
+        wp_die();
+
+    }
 }
 add_action( 'wp_ajax_post_now_to_google', 'wp_google_my_business_auto_publish_post_now_to_google' );
 /**
@@ -1570,26 +1587,31 @@ add_action( 'wp_ajax_post_now_to_google', 'wp_google_my_business_auto_publish_po
 */
 function wp_google_my_business_auto_publish_delete_post() {
     
-	//get options
-    $options = get_option( 'wp_google_my_business_auto_publish_settings' );
-    
-    //get the code field
-    $postID = intval($_POST['postID']);
-
-    $response = wp_remote_request( 'https://mybusiness.googleapis.com/v4/'.$postID, array(
-        'headers' => array(
-            'Authorization' => 'Bearer '.wp_google_my_business_auto_publish_get_access_token(),
-        ),
-        'method' => 'DELETE',
-    ));
-
-    //only save to log if successful
-    if ( 200 == wp_remote_retrieve_response_code($response) ) {
-        echo 'SUCCESS';
-        wp_die();    
+    if ( ! wp_verify_nonce( $_POST['nonce'], 'delete_post_on_google' ) ) {
+        wp_die(); 
     } else {
-        echo 'ERROR';
-        wp_die();    
+
+        //get options
+        $options = get_option( 'wp_google_my_business_auto_publish_settings' );
+        
+        //get the code field
+        $postID = intval($_POST['postID']);
+
+        $response = wp_remote_request( 'https://mybusiness.googleapis.com/v4/'.$postID, array(
+            'headers' => array(
+                'Authorization' => 'Bearer '.wp_google_my_business_auto_publish_get_access_token(),
+            ),
+            'method' => 'DELETE',
+        ));
+
+        //only save to log if successful
+        if ( 200 == wp_remote_retrieve_response_code($response) ) {
+            echo 'SUCCESS';
+            wp_die();    
+        } else {
+            echo 'ERROR';
+            wp_die();    
+        }
     }
     
 }
@@ -1838,14 +1860,17 @@ function wp_google_my_business_auto_publish_delete_transients() {
     if (!current_user_can('manage_options')) {
         wp_die();    
     }
-    
+
     $transientName = sanitize_text_field($_POST['transientName']);
-    
-    //delete the transient
-    delete_transient($transientName);
-    echo 'SUCCESS';
-    wp_die();    
-    
+
+    if ( ! wp_verify_nonce( $_POST['nonce'], $transientName ) ) {
+        wp_die(); 
+    } else {
+        //delete the transient
+        delete_transient($transientName);
+        echo 'SUCCESS';
+        wp_die();  
+    }
     
 }
 add_action( 'wp_ajax_delete_transient', 'wp_google_my_business_auto_publish_delete_transients' );
@@ -1996,145 +2021,149 @@ add_action( 'wp_ajax_get_post_form', 'wp_google_my_business_auto_publish_get_pos
 */
 function wp_google_my_business_auto_publish_update_google_post() {
     
-    if (!current_user_can('manage_options')) {
-        wp_die();    
-    }
-    
-    $postID = intval($_POST['postID']);
-    $postContent = sanitize_text_field($_POST['postContent']);
-    $postLink = sanitize_text_field($_POST['postLink']);
-    $postAction = sanitize_text_field($_POST['postAction']);
-    $originalPostImage = sanitize_text_field($_POST['originalPostImage']);
-    $postImage = sanitize_text_field($_POST['postImage']);
-    $eventEnable = sanitize_text_field($_POST['eventEnable']);
-    $eventName = sanitize_text_field($_POST['eventName']);
-    $eventStart = sanitize_text_field($_POST['eventStart']);
-    $eventEnd = sanitize_text_field($_POST['eventEnd']);
-    
-    
-    if($eventEnable !== "true"){
-        //its a standard post
-        $topicType = 'STANDARD';
+    if ( ! wp_verify_nonce( $_POST['nonce'], $_POST['postID'] ) ) {
+        wp_die(); 
     } else {
-        $topicType = 'EVENT';    
-    }
-    
-    
-    //do actual API call
-    // Create JSON body
-    $json = array(
-        'topicType' => $topicType,
-        'languageCode' => get_locale(),
-        'summary' => $postContent,
-    );
-    
-    
-    //check if we need to add a link
-    if(strlen($postLink) > 7 && $postLink !== 'https://'){
-        $json['callToAction'] = array(
-            'url' => $postLink,
-            'actionType' => $postAction,
-        );      
-    }
-    
 
-    //check to see if there's a post thumbnail
-    if( strlen($postImage) > 7 && strpos($postImage, 'http') !== false){
-
-        //do additional check for dimensions
-        $imageInfo = getimagesize($postImage);
-
-        //get file size
-        $headers = get_headers($postImage, true);
+        if (!current_user_can('manage_options')) {
+            wp_die();    
+        }
         
-        if ( isset($headers['Content-Length']) ) {
-            $imageSize = intval($headers['Content-Length']);
+        $postID = sanitize_text_field($_POST['postID']);
+        $postContent = sanitize_text_field($_POST['postContent']);
+        $postLink = sanitize_text_field($_POST['postLink']);
+        $postAction = sanitize_text_field($_POST['postAction']);
+        $originalPostImage = sanitize_text_field($_POST['originalPostImage']);
+        $postImage = sanitize_text_field($_POST['postImage']);
+        $eventEnable = sanitize_text_field($_POST['eventEnable']);
+        $eventName = sanitize_text_field($_POST['eventName']);
+        $eventStart = sanitize_text_field($_POST['eventStart']);
+        $eventEnd = sanitize_text_field($_POST['eventEnd']);
+        
+        
+        if($eventEnable !== "true"){
+            //its a standard post
+            $topicType = 'STANDARD';
         } else {
-            $imageSize = 10241;
+            $topicType = 'EVENT';    
         }
+        
+        
+        //do actual API call
+        // Create JSON body
+        $json = array(
+            'topicType' => $topicType,
+            'languageCode' => get_locale(),
+            'summary' => $postContent,
+        );
+        
+        
+        //check if we need to add a link
+        if(strlen($postLink) > 7 && $postLink !== 'https://'){
+            $json['callToAction'] = array(
+                'url' => $postLink,
+                'actionType' => $postAction,
+            );      
+        }
+        
 
+        //check to see if there's a post thumbnail
+        if( strlen($postImage) > 7 && strpos($postImage, 'http') !== false){
 
-        if( $imageInfo[0] > 250 && $imageInfo[1] > 250 && $imageSize > 10240 ){
-            $json['media'] = array(
-                'sourceUrl' => $postImage,
-                'mediaFormat' => 'PHOTO',
-            ); 
+            //do additional check for dimensions
+            $imageInfo = getimagesize($postImage);
 
-             //if the original image is a good image lets put that into the update make
-            if (strpos($originalPostImage, 'googleusercontent.com') !== false) {
-                
-                //get the image identifier
-                $lastSlashInString = strrpos($originalPostImage, "/")+1;
-                $imageIdentifier = substr($originalPostImage,$lastSlashInString);
-                
-                $imageUpdateMask = ',media.'.$imageIdentifier.'.mediaFormat,media.'.$imageIdentifier.'.googleUrl';
-                
+            //get file size
+            $headers = get_headers($postImage, true);
+            
+            if ( isset($headers['Content-Length']) ) {
+                $imageSize = intval($headers['Content-Length']);
             } else {
-                $imageUpdateMask = ',media.a.mediaFormat,media.a.googleUrl';    
+                $imageSize = 10241;
             }
+
+
+            if( $imageInfo[0] > 250 && $imageInfo[1] > 250 && $imageSize > 10240 ){
+                $json['media'] = array(
+                    'sourceUrl' => $postImage,
+                    'mediaFormat' => 'PHOTO',
+                ); 
+
+                //if the original image is a good image lets put that into the update make
+                if (strpos($originalPostImage, 'googleusercontent.com') !== false) {
+                    
+                    //get the image identifier
+                    $lastSlashInString = strrpos($originalPostImage, "/")+1;
+                    $imageIdentifier = substr($originalPostImage,$lastSlashInString);
+                    
+                    $imageUpdateMask = ',media.'.$imageIdentifier.'.mediaFormat,media.'.$imageIdentifier.'.googleUrl';
+                    
+                } else {
+                    $imageUpdateMask = ',media.a.mediaFormat,media.a.googleUrl';    
+                }
+            }
+
+                
+        } else {
+            $imageUpdateMask = '';     
         }
+        
+        //echo $imageUpdateMask;
 
-             
-    } else {
-        $imageUpdateMask = '';     
+        
+        //check to see if event
+        if($eventEnable == "true"){
+
+            $startDate = strtotime($eventStart);
+            $endDate = strtotime($eventEnd);
+            
+            $startDateYear = date('Y',$startDate);
+            $endDateYear = date('Y',$endDate);
+            
+            $startDateMonth = date('n',$startDate);
+            $endDateMonth = date('n',$endDate);
+            
+            $startDateDay = date('j',$startDate);
+            $endDateDay = date('j',$endDate);
+            
+            $startDateHours = date('G',$startDate);
+            $endDateHours = date('G',$endDate);
+            
+            $startDateMinutes = intval(date('i',$startDate));
+            $endDateMinutes = intval(date('i',$endDate));
+            
+            
+            $json['event'] = array('title'=>$eventName,'schedule'=> array('startDate'=>array('year'=>$startDateYear,'month'=>$startDateMonth,'day'=>$startDateDay), 'startTime'=>array('hours'=>$startDateHours,'minutes'=>$startDateMinutes),'endDate'=>array('year'=>$endDateYear,'month'=>$endDateMonth,'day'=>$endDateDay), 'endTime'=>array('hours'=>$endDateHours,'minutes'=>$endDateMinutes)));   
+
+        }
+            
+
+        //encode the array 
+        $json = json_encode($json);
+        
+        //echo $json;
+
+
+        $response = wp_remote_request( 'https://mybusiness.googleapis.com/v4/'.$postID.'?updateMask=languageCode,summary,callToAction.actionType,callToAction.url,event.title,event.schedule.startDate.year,event.schedule.startDate.month,event.schedule.startDate.day,event.schedule.startTime.hours,event.schedule.startTime.minutes'.$imageUpdateMask, array(
+            'headers' => array(
+                'Authorization' => 'Bearer '.wp_google_my_business_auto_publish_get_access_token(),
+                'Content-Type' => 'application/json; charset=utf-8',
+            ),
+            'method' => 'PATCH',
+            'body' => $json,
+        ));
+
+
+        
+        //only save to log if successful
+        if ( 200 == wp_remote_retrieve_response_code($response) ) {
+            echo 'SUCCESS';
+            wp_die();    
+        } else {
+            echo 'ERROR';
+            wp_die();    
+        }
     }
-    
-    //echo $imageUpdateMask;
-
-    
-    //check to see if event
-    if($eventEnable == "true"){
-
-        $startDate = strtotime($eventStart);
-        $endDate = strtotime($eventEnd);
-        
-        $startDateYear = date('Y',$startDate);
-        $endDateYear = date('Y',$endDate);
-        
-        $startDateMonth = date('n',$startDate);
-        $endDateMonth = date('n',$endDate);
-        
-        $startDateDay = date('j',$startDate);
-        $endDateDay = date('j',$endDate);
-        
-        $startDateHours = date('G',$startDate);
-        $endDateHours = date('G',$endDate);
-        
-        $startDateMinutes = intval(date('i',$startDate));
-        $endDateMinutes = intval(date('i',$endDate));
-        
-        
-        $json['event'] = array('title'=>$eventName,'schedule'=> array('startDate'=>array('year'=>$startDateYear,'month'=>$startDateMonth,'day'=>$startDateDay), 'startTime'=>array('hours'=>$startDateHours,'minutes'=>$startDateMinutes),'endDate'=>array('year'=>$endDateYear,'month'=>$endDateMonth,'day'=>$endDateDay), 'endTime'=>array('hours'=>$endDateHours,'minutes'=>$endDateMinutes)));   
-
-    }
-        
-
-    //encode the array 
-    $json = json_encode($json);
-    
-    //echo $json;
-
-
-    $response = wp_remote_request( 'https://mybusiness.googleapis.com/v4/'.$postID.'?updateMask=languageCode,summary,callToAction.actionType,callToAction.url,event.title,event.schedule.startDate.year,event.schedule.startDate.month,event.schedule.startDate.day,event.schedule.startTime.hours,event.schedule.startTime.minutes'.$imageUpdateMask, array(
-        'headers' => array(
-            'Authorization' => 'Bearer '.wp_google_my_business_auto_publish_get_access_token(),
-            'Content-Type' => 'application/json; charset=utf-8',
-        ),
-        'method' => 'PATCH',
-        'body' => $json,
-    ));
-
-
-    
-    //only save to log if successful
-    if ( 200 == wp_remote_retrieve_response_code($response) ) {
-        echo 'SUCCESS';
-        wp_die();    
-    } else {
-        echo 'ERROR';
-        wp_die();    
-    }
-    
 
 }
 add_action( 'wp_ajax_update_google_post', 'wp_google_my_business_auto_publish_update_google_post' );
@@ -2278,32 +2307,36 @@ function wp_google_my_business_auto_publish_get_reviews($location) {
 */
 function wp_google_my_business_auto_publish_update_shortcode(){
     
-    if (!current_user_can('manage_options')) {
-        wp_die();    
+    if ( ! wp_verify_nonce( $_POST['nonce'], 'update_shortcode_preview' ) ) {
+        wp_die(); 
+    } else {
+
+        if (!current_user_can('manage_options')) {
+            wp_die();    
+        }
+
+        //set php variables from ajax variables
+        $location = sanitize_text_field($_POST['location']);
+        $type = sanitize_text_field($_POST['type']);
+        $minimumStars = intval($_POST['minimumStars']);
+        $sortBy = sanitize_text_field($_POST['sortBy']);
+        $sortOrder = sanitize_text_field($_POST['sortOrder']);
+        $reviewAmount = intval($_POST['reviewAmount']);
+        $slidesPage = intval($_POST['slidesPage']);
+        $slidesScroll = intval($_POST['slidesScroll']);
+        $autoplay = sanitize_text_field($_POST['autoplay']);
+        $speed = intval($_POST['speed']);
+        $transition = sanitize_text_field($_POST['transition']);
+        $readMore = sanitize_text_field($_POST['readMore']);
+        $showStars = sanitize_text_field($_POST['showStars']);
+        $showDate = sanitize_text_field($_POST['showDate']);
+        $showQuotes = sanitize_text_field($_POST['showQuotes']);
+
+        //return success
+        echo wp_google_my_business_auto_publish_review_shortcode_content($location, $type, $minimumStars, $sortBy, $sortOrder, $reviewAmount, $slidesPage, $slidesScroll, $autoplay, $speed, $transition, $readMore, $showStars, $showDate, $showQuotes);
+
+        wp_die(); // this is required to terminate immediately and return a proper response
     }
-
-    //set php variables from ajax variables
-    $location = sanitize_text_field($_POST['location']);
-    $type = sanitize_text_field($_POST['type']);
-    $minimumStars = intval($_POST['minimumStars']);
-    $sortBy = sanitize_text_field($_POST['sortBy']);
-    $sortOrder = sanitize_text_field($_POST['sortOrder']);
-    $reviewAmount = intval($_POST['reviewAmount']);
-    $slidesPage = intval($_POST['slidesPage']);
-    $slidesScroll = intval($_POST['slidesScroll']);
-    $autoplay = sanitize_text_field($_POST['autoplay']);
-    $speed = intval($_POST['speed']);
-    $transition = sanitize_text_field($_POST['transition']);
-    $readMore = sanitize_text_field($_POST['readMore']);
-    $showStars = sanitize_text_field($_POST['showStars']);
-    $showDate = sanitize_text_field($_POST['showDate']);
-    $showQuotes = sanitize_text_field($_POST['showQuotes']);
-
-    //return success
-    echo wp_google_my_business_auto_publish_review_shortcode_content($location, $type, $minimumStars, $sortBy, $sortOrder, $reviewAmount, $slidesPage, $slidesScroll, $autoplay, $speed, $transition, $readMore, $showStars, $showDate, $showQuotes);
-
-    wp_die(); // this is required to terminate immediately and return a proper response
-    
 }
 add_action( 'wp_ajax_update_shortcode_preview', 'wp_google_my_business_auto_publish_update_shortcode' );
 /**
@@ -2313,21 +2346,24 @@ add_action( 'wp_ajax_update_shortcode_preview', 'wp_google_my_business_auto_publ
 * delete all plugin settings
 */
 function wp_google_my_business_auto_publish_delete_all_plugin_settings() {
-    
-    //delete options    
-    delete_option('wp_google_my_business_auto_publish_auth_settings');
-    delete_option('wp_google_my_business_auto_publish_settings');
 
-    //delete transients
-    delete_transient('wp_google_my_business_auto_publish_location_images');
-    delete_transient('wp_google_my_business_auto_publish_accounts');
-    delete_transient('wp_google_my_business_auto_publish_locations');
-    delete_transient('wp_google_my_business_auto_publish_auth_settings');
+    if ( ! wp_verify_nonce( $_POST['nonce'], 'delete_gmb_settings' ) ) {
+        wp_die(); 
+    } else {
+        //delete options    
+        delete_option('wp_google_my_business_auto_publish_auth_settings');
+        delete_option('wp_google_my_business_auto_publish_settings');
 
-    echo 'SUCCESS';
+        //delete transients
+        delete_transient('wp_google_my_business_auto_publish_location_images');
+        delete_transient('wp_google_my_business_auto_publish_accounts');
+        delete_transient('wp_google_my_business_auto_publish_locations');
+        delete_transient('wp_google_my_business_auto_publish_auth_settings');
 
-    wp_die(); 
-    
+        echo 'SUCCESS';
+
+        wp_die(); 
+    }    
 }
 add_action( 'wp_ajax_delete_gmb_settings', 'wp_google_my_business_auto_publish_delete_all_plugin_settings' );
 

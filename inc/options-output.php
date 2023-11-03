@@ -574,7 +574,7 @@ function wp_google_my_business_auto_publish_review_options_callback(){
             <input id="shortcode-input" class="shortcode-input" type="text" value=""><button style="margin-left: 10px;" type="button" id="copy-shortcode" class="button-secondary"><i class="fa fa-clipboard" aria-hidden="true"></i> Copy Shortcode</button>
             
             <em style="display:block;margin-top:45px;text-align: center;font-size: smaller; opacity: .5;"><?php  _e('Note this preview may not represent the frontend implementation of the shortcode due to different theme/plugin styles that may be present.', 'wp-google_business-auto_publish' ); ?></em>
-            <div style="margin-top: 20px;" id="shortcode-preview"></div>
+            <div style="margin-top: 20px;" id="shortcode-preview" data-nonce="<?php echo wp_create_nonce( 'update_shortcode_preview' ); ?>"></div>
 
 
         </td>

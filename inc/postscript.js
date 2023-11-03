@@ -89,13 +89,15 @@ jQuery(document).ready(function ($) {
                 var updatedDontShareAction = "delete";
             }
 
+            var nonce = $('#dont-sent-to-google-checkbox').attr('data-nonce');
 
             var data = {
-            'action': 'update_google_post_meta',
-            'postID': postID,
-            'updatedShareMessage': updatedShareMessage,
-            'updatedButton': updatedButton,
-            'updatedDontShareAction': updatedDontShareAction,
+                'action': 'update_google_post_meta',
+                'postID': postID,
+                'updatedShareMessage': updatedShareMessage,
+                'updatedButton': updatedButton,
+                'updatedDontShareAction': updatedDontShareAction,
+                'nonce': nonce,
             };
 
             jQuery.post(ajaxurl, data, function(response) { 
@@ -120,13 +122,14 @@ jQuery(document).ready(function ($) {
             //share to linkedin
             var thisLink = $(this);
             var postID = $(this).attr("data");
-            
+            var nonce = $(this).attr('data-nonce');
 //            console.log(postID);
         
             //do request    
             var data = {
-            'action': 'post_to_google',
-            'postID': postID, 
+                'action': 'post_to_google',
+                'postID': postID, 
+                'nonce': nonce,
             };
 
             jQuery.post(ajaxurl, data, function(response) {
@@ -191,7 +194,7 @@ jQuery(document).ready(function ($) {
         
         
         //console.log(eventStartDateTime);
-        
+        var nonce = $('#dont-sent-to-google-checkbox').attr('data-nonce');
 
         var data = {
         'action': 'update_google_post_meta',
@@ -204,6 +207,7 @@ jQuery(document).ready(function ($) {
         'eventStartDateTime': eventStartDateTime,
         'eventEndDateTime': eventEndDateTime,
         'locations': locations,
+        'nonce': nonce,
         };
 
         jQuery.post(ajaxurl, data, function(response) { 
