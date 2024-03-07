@@ -130,11 +130,11 @@ div#tabs {
     border-bottom: 0px;
 }
 
-#wpbody b, #wpcontent strong {
+.toplevel_page_wp_google_my_business_auto_publish b, .toplevel_page_wp_google_my_business_auto_publish strong {
     font-weight: 900;
 }
 
-#wpbody a {
+.toplevel_page_wp_google_my_business_auto_publish a {
     color: #4a8af4;
     font-weight: 900;
 }
